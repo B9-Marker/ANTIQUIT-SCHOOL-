@@ -27,6 +27,11 @@ if (htmlFiles.length === 0) errors.push('No HTML pages were found.');
 for (const file of htmlFiles) {
   const html = await readFile(path.join(root, file), 'utf8');
   const ids = new Set();
+  if (!/<html\\b[^>]*\\blang=["'][^"']+["']/i.test(html)) errors.push(file + ': missing document language (html lang).');
+  if (!/<title>\\s*[^<]+\\s*<\\/title>/i.test(html)) errors.push(file + ': missing or empty page title.');
+  if (!/<meta\\b[^>]*name=["']description["'][^>]*content=["'][^"']+["']/i.test(html)) errors.push(file + ': missing or empty meta description.');
+  const h1Count = (html.match(/<h1\\b/gi) || []).length;
+  if (h1Count !== 1) errors.push(file + ': expected exactly one primary h1 heading; found ' + h1Count + '.');
   for (const match of html.matchAll(/\bid=["']([^"']+)["']/gi)) {
     if (ids.has(match[1])) errors.push(file + ': duplicate id "' + match[1] + '"');
     ids.add(match[1]);
@@ -76,4 +81,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log('Site checks passed: ' + htmlFiles.length + ' HTML pages, unique IDs, valid local links/assets, valid in-page anchors, and safe external target links.');
+console.log('Site checks passed: ' + htmlFiles.length + ' HTML pages, unique IDs, page language/title/description, one primary heading, valid local links/assets, valid in-page anchors, and safe external target links.');
