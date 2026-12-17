@@ -8,23 +8,15 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Espace privé : authentification Supabase et gestion des artistes, sorties et messages.
 - Base Supabase du projet `usyifuctjhcgicjdynon` : tables `user_roles`, `artists`, `releases` et `contact_messages` documentées dans `supabase/schema.sql`.
 - Configuration navigateur : URL et clé publishable uniquement ; aucune clé service-role ne doit être publiée.
-- Configuration Netlify préparée avec en-têtes de sécurité et politique CSP ; aucun déploiement n’a été effectué.
+- Le travail et les modifications sont gérés dans GitHub. Aucune publication ni aucun déploiement n’a été effectué ; Netlify est hors du périmètre actuel.
 - Les tests dans un vrai navigateur restent obligatoires avant publication.
 
-## Hébergement sans dépense
-- Objectif : utiliser uniquement une offre gratuite, sans acheter de domaine, sans abonnement payant et sans activer d’option facturée.
-- Nom de marque : **Antiquité School**. Le domaine personnalisé `antiquiteschool.com` n’est pas acheté et ne doit pas être présenté comme acquis.
-- Adresse publique prévue : un sous-domaine gratuit Netlify de la forme `antiquiteschool.netlify.app`, sous réserve de sa disponibilité au moment de la création du site Netlify.
-- Le nom du sous-domaine ne peut être réservé qu’au moment de créer le site dans Netlify. Aucun déploiement ni création de site n’a été effectué à ce stade.
-- Avant toute mise en ligne, vérifier que l’offre sélectionnée affiche bien un coût de 0 ; ne pas ajouter de domaine personnalisé, module ou service payant.
-
-## Publication Netlify (à effectuer uniquement après validation)
-1. Dans Netlify, choisir **Add new site → Import an existing project**.
-2. Connecter GitHub et sélectionner `B9-Marker/ANTIQUIT-SCHOOL-`.
-3. Laisser la commande de build vide.
-4. Définir le répertoire de publication à la racine : `.`.
-5. Choisir un sous-domaine Netlify gratuit disponible, idéalement `antiquiteschool.netlify.app`.
-6. Vérifier le coût affiché (0), puis seulement après accord explicite, déployer et tester `/`, `/about.html` et `/admin.html`.
+## Hébergement et publication
+- Décision actuelle : travailler uniquement dans le dépôt GitHub `B9-Marker/ANTIQUIT-SCHOOL-`.
+- Aucun site public n’est déployé et aucune URL publique n’est réservée.
+- Netlify et tout autre hébergeur sont mis de côté jusqu’à une demande explicite de reprise.
+- Aucun domaine, abonnement, option payante ou service supplémentaire ne doit être acheté ou activé.
+- La publication ne sera envisagée qu’après validation des tests, des contenus, de la configuration de sécurité et accord explicite du label.
 
 ## Espace presse
 - Page française : `/press.html` ; page anglaise : `/en/press.html`.
@@ -37,7 +29,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Les visiteurs ne peuvent pas modifier le catalogue, envoyer directement des lignes dans `contact_messages`, lire les messages reçus ou consulter les rôles administrateur.
 - Les opérations de gestion du catalogue et la lecture des messages sont réservées au rôle administrateur, contrôlé côté base.
 - Les privilèges par défaut du rôle de migration `postgres` sont restreints pour les futures tables, séquences et fonctions du schéma public.
-- Le contrôle Supabase confirme que la protection contre les mots de passe compromis est désactivée. Aucun réglage d’authentification modifiable n’est exposé par la connexion disponible ; activer cette protection dans le tableau de bord Supabase si l’option est disponible.
+- Le contrôle Supabase confirme que la protection contre les mots de passe compromis est désactivée. Cette fonctionnalité est réservée aux offres Pro et supérieures selon la documentation Supabase ; le projet reste sur l’offre gratuite, sans mise à niveau payante.
 
 ## Administration
 - Ouvrir `/admin.html`.
@@ -58,7 +50,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - La clé publishable du navigateur n'est pas un secret ; la protection des données dépend des politiques RLS Supabase.
 - Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
 - Le formulaire public utilise une architecture Cloudflare Turnstile + Edge Function Supabase. L'activation attend encore les clés Turnstile et le nom d'hôte définitif (voir « Activation anti-spam »).
-- Point restant : activer la protection contre les mots de passe compromis dans Supabase Auth si l’option est disponible.
+- Limite connue : la protection contre les mots de passe compromis reste désactivée sur l’offre gratuite actuelle ; aucune mise à niveau payante ne sera faite sans autorisation explicite.
 
 ## Présentation et conformité
 - Le site présente les activités du label sans prétendre que des services non contractualisés sont déjà opérationnels.
