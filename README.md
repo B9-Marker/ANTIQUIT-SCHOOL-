@@ -77,6 +77,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - L'administrateur a confirmé l'enregistrement du secret renouvelé dans Supabase. Sa valeur ne peut pas être lue depuis le dépôt ou vérifiée indépendamment ici. Un test réel du formulaire reste à effectuer.
 - Le nom d'hôte autorisé dans le widget doit inclure le domaine final du site avant les tests en ligne. Le nom d'hôte définitif n'est pas encore choisi ; ne pas considérer `localhost` comme le domaine de production.
 - `TURNSTILE_EXPECTED_HOSTNAME` peut être ajouté dans les secrets Supabase après choix du domaine, avec le nom d'hôte exact (sans protocole ni chemin).
+- L’Edge Function autorise actuellement CORS avec `Access-Control-Allow-Origin: *`. Avant la mise en ligne, remplacer cette valeur par l’origine exacte du site public et configurer `TURNSTILE_EXPECTED_HOSTNAME` avec le même nom d’hôte.
 
 Configuration finale avant publication :
 1. Ajouter le domaine final dans la liste des noms d'hôte du widget Cloudflare.
