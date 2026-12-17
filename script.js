@@ -15,7 +15,7 @@ function filterReleases(){const q=(search?.value||'').trim().toLocaleLowerCase(e
 search?.addEventListener('input',filterReleases);filter?.addEventListener('change',filterReleases);filterReleases();
 const note=document.querySelector('#form-note'), say=m=>{if(note)note.textContent=m;};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:'';}catch{return '';}};
+const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
 const db=cfg.url&&cfg.anonKey&&window.supabase?window.supabase.createClient(cfg.url,cfg.anonKey):null;
 if(form){
  const honeypot=form.querySelector('[name="website"]'), widget=form.querySelector('#turnstile-widget');
