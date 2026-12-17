@@ -1,37 +1,42 @@
 # Antiquité School — site officiel
 
-Site vitrine responsive du label indépendant Antiquité School, fondé par **Malounga Sedrique Djoni**, situé au **80, rue Abolo, Ouenzé, Brazzaville, République du Congo**.
+Site web responsive du label indépendant **Antiquité School**, fondé par **Malounga Sedrique Djoni**, situé au **80, rue Abolo, arrondissement de Ouenzé, Brazzaville, République du Congo**.
 
-## Pages et fonctionnalités
-- Accueil et présentation institutionnelle (index.html, about.html).
-- Roster des artistes et catalogue de sorties.
-- Tableau de bord privé (admin.html) avec connexion Supabase.
-- Gestion des artistes et des sorties (brouillon ou publié).
-- Réception des messages du formulaire de contact dans la base de données.
-- Les contenus publiés dans Supabase peuvent être affichés automatiquement sur la page d'accueil.
-- Interface responsive pour mobiles et ordinateurs.
+## État du projet
+- Site vitrine : accueil, présentation institutionnelle, artistes, catalogue, services et contact.
+- Espace privé : authentification Supabase et gestion des artistes, sorties et messages.
+- Base Supabase du projet `usyifuctjhcgicjdynon` : tables `user_roles`, `artists`, `releases` et `contact_messages` créées.
+- Configuration navigateur présente dans `supabase-config.js` avec URL et clé publishable uniquement.
+- Déploiement Netlify : à effectuer et à vérifier après publication.
 
-## Configuration Supabase — étape nécessaire avant utilisation
-Le code d'intégration est prêt, mais le projet Supabase n'a pas été modifié depuis ce dépôt : le lien MCP communiqué précédemment était en lecture seule et ne donne pas accès à l'exécution SQL ni aux identifiants de l'application.
+## Publication Netlify
+1. Dans Netlify, choisir **Add new site → Import an existing project**.
+2. Connecter GitHub et sélectionner `B9-Marker/ANTIQUIT-SCHOOL-`.
+3. Laisser la commande de build vide.
+4. Définir le répertoire de publication à la racine : `.`.
+5. Déployer puis tester les pages `/`, `/about.html` et `/admin.html` sur l'URL Netlify attribuée.
 
-1. Ouvrir le projet Supabase correspondant au projet utilisé par Antiquité School.
-2. Dans SQL Editor, ouvrir supabase/schema.sql depuis ce dépôt, copier son contenu et l'exécuter.
-3. Dans Project Settings → API, copier l'URL du projet et la clé publique anon / publishable.
-4. Remplacer les deux valeurs vides dans supabase-config.js par l'URL et la clé publique.
-   - Cette clé publique peut être utilisée dans le navigateur avec les politiques RLS activées.
-   - Ne jamais mettre la clé service_role dans ce dépôt, dans le navigateur ou dans un fichier public.
-5. Dans Authentication → Users, créer le compte du fondateur ou de l'administrateur.
-6. Copier l'UUID de cet utilisateur. Dans SQL Editor, exécuter la requête commentée à la fin de supabase/schema.sql en remplaçant UUID_DU_COMPTE_FONDATEUR par cet UUID.
-7. Publier le site sur Netlify avec le dépôt GitHub, commande de build vide et dossier de publication ..
+## Administration
+- Ouvrir `/admin.html`.
+- Se connecter avec un utilisateur Supabase Authentication auquel le rôle `admin` a été attribué dans `public.user_roles`.
+- Les inscriptions publiques ne sont pas proposées.
+- Les artistes et sorties sont enregistrés en brouillon par défaut ; publier uniquement les informations vérifiées.
+- Les messages du formulaire sont enregistrés dans `contact_messages` et consultables depuis le tableau de bord.
 
-## Accès administrateur
-Après configuration, ouvrir /admin.html et se connecter avec le compte créé dans Supabase Authentication. Les inscriptions publiques ne sont pas proposées. Un compte sans rôle admin ne peut pas accéder au tableau de bord.
+## Contenus et médias
+- Les fiches artistes et sorties sont vides tant que le label n'a pas ajouté ses contenus officiels.
+- Les visuels de démonstration sont signalés comme concepts et ne constituent pas des sorties commerciales.
+- Les images ajoutées depuis l'administration doivent utiliser des URL HTTPS publiques. Aucun stockage de fichiers Supabase n'est configuré.
+- Vérifier les droits d'utilisation de chaque photo, pochette, logo et extrait audio avant publication.
+- L'adresse `contact@antiquiteschool.com` affichée sur le site reste à confirmer et doit être remplacée si elle n'est pas active.
 
-## Sécurité et limites
-- La sécurité des données repose sur les politiques Row Level Security (RLS) définies dans supabase/schema.sql.
-- Le tableau de bord ne doit être utilisé qu'après exécution du schéma et attribution explicite du rôle administrateur.
-- Le dépôt contient uniquement la clé publique Supabase à configurer. Ne jamais y ajouter de mot de passe, clé service_role ou secret serveur.
-- Les images d'artistes et pochettes doivent être hébergées sur des URL HTTPS accessibles publiquement ; aucun stockage de fichiers n'est encore configuré.
-- Le planning de sortie historique de la page d'accueil reste un outil local sur l'appareil ; la gestion centralisée des artistes et des sorties se fait dans le tableau de bord.
-- Le formulaire enregistre les messages dans Supabase après configuration. Sans configuration, il conserve le comportement e-mail de secours.
-- Le site n'effectue pas automatiquement la distribution musicale vers les plateformes.
+## Sécurité
+- Ne jamais publier de mot de passe, clé `service_role`, jeton privé ou secret serveur dans GitHub.
+- La clé publishable du navigateur n'est pas un secret ; la protection des données dépend des politiques RLS Supabase.
+- Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
+- Le planning local de sorties utilise le stockage du navigateur et n'est pas partagé avec l'équipe.
+
+## Limites connues
+- Le site ne distribue pas automatiquement la musique vers Spotify, Apple Music ou d'autres plateformes.
+- Il ne gère pas les contrats, les paiements, la comptabilité, les droits d'auteur ou la collecte de redevances.
+- Tester navigation, formulaires et espace administrateur sur le site déployé avant l'annonce officielle.
