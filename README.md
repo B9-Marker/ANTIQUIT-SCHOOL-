@@ -94,7 +94,12 @@ Configuration finale avant publication :
 5. Vérifier les refus pour jeton invalide, champs trop longs et mauvais nom d'hôte.
 
 Sans secret serveur, la fonction répond volontairement `503 contact_service_not_configured` : elle échoue de manière fermée.
-\n\n## Propriété intellectuelle et crédits\n\nLe site affiche la mention : « © 2026 Antiquité School — Tous droits réservés au label. » Toute utilisation des œuvres, productions, visuels et contenus appartenant au label requiert son autorisation préalable. Cette mention reste soumise aux droits des artistes, auteurs, producteurs, photographes, contributeurs et tiers, ainsi qu’aux crédits et accords contractuels applicables. Ne pas présenter comme propriété du label un élément dont les droits n’ont pas été confirmés.\n
+
+
+## Propriété intellectuelle et crédits
+
+Le site affiche la mention : « © 2026 Antiquité School — Tous droits réservés au label. » Toute utilisation des œuvres, productions, visuels et contenus appartenant au label requiert son autorisation préalable. Cette mention reste soumise aux droits des artistes, auteurs, producteurs, photographes, contributeurs et tiers, ainsi qu’aux crédits et accords contractuels applicables. Ne pas présenter comme propriété du label un élément dont les droits n’ont pas été confirmés.
+
 
 ## Dernier contrôle de sécurité — 17 décembre 2026
 
