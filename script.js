@@ -20,9 +20,9 @@ const db=cfg.url&&cfg.anonKey&&window.supabase?window.supabase.createClient(cfg.
 if(form){
  const honeypot=form.querySelector('[name="website"]'), widget=form.querySelector('#turnstile-widget');
  const siteKey=String(cfg.turnstileSiteKey||'').trim();
- let token='', started=Date.now();
+ let token='', widgetId=null, started=Date.now();
  const render=()=>{if(!siteKey||!widget||!window.turnstile||widget.dataset.ready)return;
-  try{window.turnstile.render(widget,{sitekey:siteKey,language:en?'en':'fr',action:'contact',callback:t=>token=t,'expired-callback':()=>token='','error-callback':()=>{token='';say(en?'Security check failed. Please retry.':'La vérification a échoué. Réessayez.');}});widget.dataset.ready='1';}catch(e){console.warn('Turnstile unavailable',e);}
+  try{widgetId=window.turnstile.render(widget,{sitekey:siteKey,language:en?'en':'fr',action:'contact',callback:t=>token=t,'expired-callback':()=>token='','error-callback':()=>{token='';say(en?'Security check failed. Please retry.':'La vérification a échoué. Réessayez.');}});widget.dataset.ready='1';}catch(e){console.warn('Turnstile unavailable',e);}
  };
  if(siteKey){if(window.turnstile)render();else document.querySelector('#turnstile-loader')?.addEventListener('load',render,{once:true});}
  const emailFallback=p=>{const subject=encodeURIComponent((en?'Enquiry — Antiquité School / ':'Contact — Antiquité School / ')+p.request_type);
@@ -37,7 +37,7 @@ if(form){
   if(btn)btn.disabled=true;say(en?'Sending securely…':'Envoi sécurisé…');
   try{const {data,error}=await db.functions.invoke('submit-contact',{body:{...p,token,website:honeypot?.value||''}});
    if(error||!data?.ok)throw error||new Error(data?.error||'Submission failed');
-   form.reset();token='';if(window.turnstile&&widget)window.turnstile.reset(widget);started=Date.now();
+   form.reset();token='';if(window.turnstile&&widgetId!==null)window.turnstile.reset(widgetId);started=Date.now();
    say(en?'Thank you. Your enquiry has been sent securely.':'Merci ! Votre demande a été transmise de manière sécurisée.');
   }catch(err){console.error('Contact submission failed',err);say(en?'Secure delivery is unavailable. Please email luqmanafrika@gmail.com.':'L’envoi sécurisé est indisponible. Écrivez à luqmanafrika@gmail.com.');}
   finally{if(btn)btn.disabled=false;}
