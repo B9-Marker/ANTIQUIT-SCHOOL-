@@ -25,7 +25,6 @@
       nav.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
-      toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
       toggle.textContent = '☰';
     }));
   }
