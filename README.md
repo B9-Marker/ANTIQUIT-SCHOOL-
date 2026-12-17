@@ -25,11 +25,11 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 
 ## Sécurité Supabase
 - RLS est activé sur les quatre tables exposées : `artists`, `releases`, `contact_messages` et `user_roles`.
-- Les visiteurs anonymes peuvent uniquement lire les fiches et sorties publiées et envoyer une demande de contact.
+- Les visiteurs anonymes peuvent uniquement lire les fiches et sorties publiées. Les demandes de contact passent par l’Edge Function `submit-contact`, qui vérifie Turnstile avant insertion ; aucune insertion directe n’est accordée aux rôles `anon` ou `authenticated`.
 - Les visiteurs ne peuvent pas modifier le catalogue, lire les messages reçus ou consulter les rôles administrateur.
 - Les opérations de gestion du catalogue et la lecture des messages sont réservées au rôle administrateur, contrôlé côté base.
 - Les privilèges par défaut du rôle de migration `postgres` sont restreints pour les futures tables, séquences et fonctions du schéma public.
-- Le contrôle Supabase signale encore la protection contre les mots de passe compromis comme désactivée. Cette option dépend du plan Supabase ; vérifier sa disponibilité avant le lancement.
+- Le contrôle Supabase confirme que la protection contre les mots de passe compromis est désactivée. Aucun réglage d’authentification modifiable n’est exposé par la connexion disponible ; activer cette protection dans le tableau de bord Supabase si l’option est disponible.
 
 ## Administration
 - Ouvrir `/admin.html`.
@@ -50,7 +50,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - La clé publishable du navigateur n'est pas un secret ; la protection des données dépend des politiques RLS Supabase.
 - Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
 - Le formulaire public utilise une architecture Cloudflare Turnstile + Edge Function Supabase. L'activation attend encore les clés Turnstile et le nom d'hôte définitif (voir « Activation anti-spam »).
-- Supabase signale toujours la protection contre les mots de passe compromis comme désactivée ; cette option doit être réévaluée selon le plan disponible.
+- Point restant : activer la protection contre les mots de passe compromis dans Supabase Auth si l’option est disponible.
 
 ## Présentation et conformité
 - Le site présente les activités du label sans prétendre que des services non contractualisés sont déjà opérationnels.
@@ -74,7 +74,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - L'Edge Function `submit-contact` est déployée et vérifie le jeton côté serveur avant l'insertion dans `contact_messages`.
 - Les droits d'insertion directs sur `contact_messages` ont été retirés à `anon` et `authenticated` : les visiteurs ne peuvent plus contourner Turnstile en appelant directement l'API REST. Seule la fonction serveur utilise le rôle de service pour enregistrer les demandes.
 - La clé secrète doit rester dans Supabase Edge Function Secrets sous `TURNSTILE_SECRET_KEY` ; elle ne doit jamais être stockée dans GitHub ni dans le navigateur.
-- L'enregistrement du secret a été confirmé par l'administrateur du projet, mais sa valeur ne peut pas être lue depuis le dépôt. Un test réel du formulaire reste à effectuer.
+- L'administrateur a confirmé l'enregistrement du secret renouvelé dans Supabase. Sa valeur ne peut pas être lue depuis le dépôt ou vérifiée indépendamment ici. Un test réel du formulaire reste à effectuer.
 - Le nom d'hôte autorisé dans le widget doit inclure le domaine final du site avant les tests en ligne. Le nom d'hôte définitif n'est pas encore choisi ; ne pas considérer `localhost` comme le domaine de production.
 - `TURNSTILE_EXPECTED_HOSTNAME` peut être ajouté dans les secrets Supabase après choix du domaine, avec le nom d'hôte exact (sans protocole ni chemin).
 
