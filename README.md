@@ -49,7 +49,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Ne jamais publier de mot de passe, clé `service_role`, jeton privé ou secret serveur dans GitHub.
 - La clé publishable du navigateur n'est pas un secret ; la protection des données dépend des politiques RLS Supabase.
 - Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
-- Le formulaire public ne dispose pas encore d’un mécanisme anti-spam ou de limitation de débit côté serveur ; prévoir une protection avant une campagne à fort trafic.
+- Le formulaire public utilise une architecture Cloudflare Turnstile + Edge Function Supabase. L'activation attend encore les clés Turnstile et le nom d'hôte définitif (voir « Activation anti-spam »).
 - Supabase signale toujours la protection contre les mots de passe compromis comme désactivée ; cette option doit être réévaluée selon le plan disponible.
 
 ## Présentation et conformité
@@ -68,3 +68,19 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Le site ne distribue pas automatiquement la musique vers Spotify, Apple Music ou d'autres plateformes.
 - Il ne gère pas les contrats, les paiements, la comptabilité, les droits d'auteur ou la collecte de redevances.
 - Tester navigation, formulaires et espace administrateur sur le site déployé avant l'annonce officielle.
+
+## Activation anti-spam (à terminer avant publication)
+- Le formulaire FR/EN charge le widget Cloudflare Turnstile.
+- L'Edge Function `submit-contact` vérifie le jeton côté serveur, contrôle les champs et n'insère le message qu'après validation.
+- La clé secrète n'est jamais stockée dans GitHub ni dans le navigateur.
+- Tant que les clés ne sont pas configurées, le formulaire utilise le secours e-mail et ne transmet pas directement les demandes à la base.
+
+Configuration indispensable :
+1. Créer un widget Turnstile dans Cloudflare et autoriser les domaines définitifs du site.
+2. Copier sa **Site Key** dans `turnstileSiteKey` de `supabase-config.js`.
+3. Dans Supabase → Edge Functions → Secrets, ajouter `TURNSTILE_SECRET_KEY` avec la **Secret Key** privée.
+4. Ajouter `TURNSTILE_EXPECTED_HOSTNAME` avec le nom d'hôte exact du site (sans protocole ni chemin).
+5. Déployer la fonction `submit-contact` depuis `supabase/functions/submit-contact/index.ts`.
+6. Tester un envoi valide, un jeton invalide, un champ trop long et un nom d'hôte incorrect.
+
+Sans secret serveur, la fonction répond volontairement `503 contact_service_not_configured` : elle échoue de manière fermée.
