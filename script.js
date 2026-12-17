@@ -14,17 +14,36 @@ if(grid){empty=document.createElement('p');empty.className='fine';empty.id='rele
 function filterReleases(){const q=(search?.value||'').trim().toLocaleLowerCase(en?'en':'fr'), kind=filter?.value||'all';let count=0;cards.forEach(card=>{const match=(card.dataset.title||card.textContent||'').toLocaleLowerCase(en?'en':'fr').includes(q)&&(kind==='all'||card.dataset.type===kind);card.hidden=!match;if(match)count++;});if(empty)empty.hidden=count!==0;}
 search?.addEventListener('input',filterReleases);filter?.addEventListener('change',filterReleases);filterReleases();
 const note=document.querySelector('#form-note'), say=m=>{if(note)note.textContent=m;};
-if(!cfg.url||!cfg.anonKey||!window.supabase){
- form?.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const v=new FormData(form), subject=encodeURIComponent((en?'Enquiry — Antiquité School / ':'Contact — Antiquité School / ')+v.get('type'));
- const body=en?'Name: '+v.get('name')+'\nEmail: '+v.get('email')+'\nType: '+v.get('type')+'\n\nMessage:\n'+v.get('message'):'Nom : '+v.get('name')+'\nE-mail : '+v.get('email')+'\nType : '+v.get('type')+'\n\nMessage :\n'+v.get('message');
- say(en?'Your email app should open with the enquiry prepared. Send it there to contact the label.':'Votre application e-mail devrait s’ouvrir avec le message préparé. Envoyez-le depuis cette application pour contacter le label.');
- window.location.href='mailto:luqmanafrika@gmail.com?subject='+subject+'&body='+encodeURIComponent(body);});
- return;
-}
-const db=window.supabase.createClient(cfg.url,cfg.anonKey);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:'';}catch{return '';}};
-if(form)form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const btn=form.querySelector('[type=submit]'),v=new FormData(form),payload={name:String(v.get('name')||'').trim(),email:String(v.get('email')||'').trim(),request_type:String(v.get('type')||'').trim(),message:String(v.get('message')||'').trim()};if(btn)btn.disabled=true;say(en?'Sending your enquiry…':'Envoi de votre demande…');try{const {error}=await db.from('contact_messages').insert(payload);if(error)throw error;form.reset();say(en?'Thank you. Your enquiry has been sent to Antiquité School.':'Merci ! Votre demande a bien été transmise à Antiquité School.');}catch(error){console.error('Antiquité School contact form:',error);say(en?'Your enquiry could not be sent. Please email luqmanafrika@gmail.com.':'Votre demande n’a pas pu être envoyée. Écrivez à luqmanafrika@gmail.com.');}finally{if(btn)btn.disabled=false;}});
+const db=cfg.url&&cfg.anonKey&&window.supabase?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+if(form){
+ const honeypot=form.querySelector('[name="website"]'), widget=form.querySelector('#turnstile-widget');
+ const siteKey=String(cfg.turnstileSiteKey||'').trim();
+ let token='', started=Date.now();
+ const render=()=>{if(!siteKey||!widget||!window.turnstile||widget.dataset.ready)return;
+  try{window.turnstile.render(widget,{sitekey:siteKey,language:en?'en':'fr',action:'contact',callback:t=>token=t,'expired-callback':()=>token='','error-callback':()=>{token='';say(en?'Security check failed. Please retry.':'La vérification a échoué. Réessayez.');}});widget.dataset.ready='1';}catch(e){console.warn('Turnstile unavailable',e);}
+ };
+ if(siteKey){if(window.turnstile)render();else document.querySelector('#turnstile-loader')?.addEventListener('load',render,{once:true});}
+ const emailFallback=p=>{const subject=encodeURIComponent((en?'Enquiry — Antiquité School / ':'Contact — Antiquité School / ')+p.request_type);
+  const body=en?'Name: '+p.name+'\nEmail: '+p.email+'\nType: '+p.request_type+'\n\nMessage:\n'+p.message:'Nom : '+p.name+'\nE-mail : '+p.email+'\nType : '+p.request_type+'\n\nMessage :\n'+p.message;
+  say(en?'The secure online form is not configured yet. Send the prepared email to contact the label.':'Le formulaire sécurisé n’est pas encore configuré. Envoyez le message préparé par e-mail pour contacter le label.');
+  window.location.href='mailto:luqmanafrika@gmail.com?subject='+subject+'&body='+encodeURIComponent(body);
+ };
+ form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;if(honeypot?.value)return;
+  if(Date.now()-started<2500){say(en?'Please take a moment before sending.':'Veuillez patienter un instant avant l’envoi.');return;}
+  const v=new FormData(form),p={name:String(v.get('name')||'').trim(),email:String(v.get('email')||'').trim(),request_type:String(v.get('type')||'').trim(),message:String(v.get('message')||'').trim()};
+  const btn=form.querySelector('[type=submit]');if(!db||!siteKey||!token){emailFallback(p);return;}
+  if(btn)btn.disabled=true;say(en?'Sending securely…':'Envoi sécurisé…');
+  try{const {data,error}=await db.functions.invoke('submit-contact',{body:{...p,token,website:honeypot?.value||''}});
+   if(error||!data?.ok)throw error||new Error(data?.error||'Submission failed');
+   form.reset();token='';if(window.turnstile&&widget)window.turnstile.reset(widget);started=Date.now();
+   say(en?'Thank you. Your enquiry has been sent securely.':'Merci ! Votre demande a été transmise de manière sécurisée.');
+  }catch(err){console.error('Contact submission failed',err);say(en?'Secure delivery is unavailable. Please email luqmanafrika@gmail.com.':'L’envoi sécurisé est indisponible. Écrivez à luqmanafrika@gmail.com.');}
+  finally{if(btn)btn.disabled=false;}
+ });
+}
+if(!db)return;
 async function loadArtists(){const el=document.querySelector('#artist-grid');if(!el)return;try{const {data,error}=await db.from('artists').select('name,genre,bio,image_url,instagram_url,spotify_url').eq('status','published').order('created_at',{ascending:false});if(error)throw error;if(!data?.length)return;el.innerHTML=data.map(a=>{const image=safeUrl(a.image_url),ig=safeUrl(a.instagram_url),sp=safeUrl(a.spotify_url);return '<article class="artist-card"><div class="artist-art artist-a">'+(image?'<img class="artist-photo" src="'+esc(image)+'" alt="'+esc(a.name)+'" loading="lazy">':'<span>AS✳</span>')+'</div><div class="artist-info"><span class="tag">'+esc(a.genre||(en?'ANTIQUITÉ SCHOOL ARTIST':'ARTISTE ANTIQUITÉ SCHOOL'))+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a.bio||(en?'Official Antiquité School artist profile.':'Profil officiel Antiquité School.'))+'</p>'+(ig?'<a class="under-link" href="'+esc(ig)+'" target="_blank" rel="noopener noreferrer">Instagram ↗</a>':'')+(sp?'<a class="under-link" href="'+esc(sp)+'" target="_blank" rel="noopener noreferrer">'+(en?'Listen ↗':'Écouter ↗')+'</a>':'')+'</div></article>';}).join('');}catch(e){console.warn('Artists query failed; static content retained.',e);}}
 async function loadReleases(){if(!grid)return;try{const {data,error}=await db.from('releases').select('title,artist_name,format,release_date,cover_url,streaming_url,description').eq('status','published').order('release_date',{ascending:false});if(error)throw error;if(!data?.length)return;grid.innerHTML=data.map(r=>{const cover=safeUrl(r.cover_url),link=safeUrl(r.streaming_url),date=r.release_date?new Date(r.release_date+'T00:00:00').toLocaleDateString(en?'en-GB':'fr-FR'):'';return '<article data-title="'+esc(r.title+' '+r.artist_name)+'" data-type="'+esc(r.format)+'"><div class="cover release-cover">'+(cover?'<img src="'+esc(cover)+'" alt="'+esc(en?'Cover for ':'Pochette de ')+esc(r.title)+'" loading="lazy">':'<b>'+esc(r.title)+'</b>')+'</div><h3>'+esc(r.title)+'</h3><p><strong>'+esc(r.artist_name)+'</strong>'+(r.description?' — '+esc(r.description):'')+'</p><span class="release-type">'+esc(String(r.format||'').toUpperCase())+(date?' · '+esc(date):'')+'</span>'+(link?'<p><a class="under-link" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+(en?'Listen ↗':'Écouter ↗')+'</a></p>':'')+'</article>';}).join('');cards=[...grid.querySelectorAll('article')];filterReleases();}catch(e){console.warn('Releases query failed; static content retained.',e);}}
 loadArtists();loadReleases();
