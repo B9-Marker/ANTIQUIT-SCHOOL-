@@ -8,7 +8,8 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Espace privé : authentification Supabase et gestion des artistes, sorties et messages.
 - Base Supabase du projet `usyifuctjhcgicjdynon` : tables `user_roles`, `artists`, `releases` et `contact_messages` documentées dans `supabase/schema.sql`.
 - Configuration navigateur : URL et clé publishable uniquement ; aucune clé service-role ne doit être publiée.
-- Déploiement Netlify : vérifier l’URL de production, les formulaires, les pages FR/EN et l’espace administrateur avant annonce officielle.
+- Configuration Netlify préparée avec en-têtes de sécurité et politique CSP ; aucun déploiement n’a été effectué.
+- Les tests dans un vrai navigateur restent obligatoires avant publication.
 
 ## Publication Netlify
 1. Dans Netlify, choisir **Add new site → Import an existing project**.
@@ -35,7 +36,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Se connecter avec un utilisateur Supabase Authentication auquel le rôle `admin` a été attribué dans `public.user_roles`.
 - Les inscriptions publiques ne sont pas proposées.
 - Les artistes et sorties sont enregistrés en brouillon par défaut ; publier uniquement les informations vérifiées.
-- Les messages du formulaire sont enregistrés dans `contact_messages` et consultables depuis le tableau de bord.
+- Avec Supabase actif, les messages sont enregistrés dans `contact_messages`. Sinon, le formulaire ouvre un brouillon e-mail que le visiteur doit envoyer lui-même.
 
 ## Contenus et médias
 - Les fiches artistes et sorties sont vides tant que le label n'a pas ajouté ses contenus officiels.
@@ -53,8 +54,14 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 ## Présentation et conformité
 - Le site présente les activités du label sans prétendre que des services non contractualisés sont déjà opérationnels.
 - Les artistes issus de l’ancien site Bloodce 96 sont signalés comme profils hérités tant que leur statut actuel au sein du roster n’est pas confirmé.
-- La notice `privacy.html` est une base de travail : faire valider les informations juridiques, la conservation des données et les prestataires avant publication.
+- La notice `privacy.html` reste une base de travail : faire valider les informations juridiques, la conservation des données, l’identité de l’exploitant et les prestataires avant publication.
 - Les photos, pochettes, logos, extraits audio et vidéos doivent être utilisés avec les autorisations nécessaires.
+
+## Vérifications avant publication
+- Autoriser dans Supabase Auth les URL de redirection nécessaires, dont `/admin.html`, pour la réinitialisation du mot de passe.
+- Tester le compte administrateur, la réinitialisation, la création/suppression d’entrées et la réception des messages.
+- Tester les vidéos, les liens externes, les formulaires et les pages FR/EN sur mobile et ordinateur.
+- Vérifier la CSP sur un déploiement de prévisualisation : elle autorise les polices Google, le SDK Supabase et les lecteurs YouTube utilisés ici.
 
 ## Limites connues
 - Le site ne distribue pas automatiquement la musique vers Spotify, Apple Music ou d'autres plateformes.
