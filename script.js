@@ -1,177 +1,31 @@
 (() => {
-  'use strict';
-
-  const isEnglish = document.documentElement.lang === 'en';
-  const toggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('#nav');
-
-  if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? (isEnglish ? 'Close menu' : 'Fermer le menu') : (isEnglish ? 'Open menu' : 'Ouvrir le menu'));
-      toggle.textContent = open ? '×' : '☰';
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && nav.classList.contains('open')) {
-        nav.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
-        toggle.textContent = '☰';
-        toggle.focus();
-      }
-    });
-    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
-      toggle.textContent = '☰';
-    }));
-  }
-
-  const search = document.querySelector('#release-search');
-  const filter = document.querySelector('#release-filter');
-  const releaseGrid = document.querySelector('#release-grid');
-  let releaseCards = releaseGrid ? [...releaseGrid.querySelectorAll('article')] : [];
-
-  function filterReleases() {
-    const locale = isEnglish ? 'en' : 'fr';
-    const query = (search?.value || '').trim().toLocaleLowerCase(locale);
-    const kind = filter?.value || 'all';
-    releaseCards.forEach(card => {
-      const title = (card.dataset.title || card.textContent || '').toLocaleLowerCase(locale);
-      card.hidden = !title.includes(query) || (kind !== 'all' && card.dataset.type !== kind);
-    });
-  }
-  search?.addEventListener('input', filterReleases);
-  filter?.addEventListener('change', filterReleases);
-
-  const config = window.ANTIQUITE_SUPABASE_CONFIG || {};
-  const form = document.querySelector('#contact-form');
-
-  // Keep a working email fallback if the hosted database or SDK is not configured.
-  if (!config.url || !config.anonKey || !window.supabase) {
-    form?.addEventListener('submit', event => {
-      event.preventDefault();
-      const values = new FormData(form);
-      const subject = encodeURIComponent('Contact — Antiquité School / ' + values.get('type'));
-      const body = encodeURIComponent(
-        'Nom : ' + values.get('name') + '\nE-mail : ' + values.get('email') +
-        '\nType : ' + values.get('type') + '\n\nMessage :\n' + values.get('message')
-      );
-      const note = document.querySelector('#form-note');
-      if (note) note.textContent = isEnglish
-        ? 'Your email application will open with the message pre-filled.'
-        : 'Votre application e-mail va s’ouvrir avec le message prérempli.';
-      window.location.href = 'mailto:luqmanafrika@gmail.com?subject=' + subject + '&body=' + body;
-    });
-    return;
-  }
-
-  const db = window.supabase.createClient(config.url, config.anonKey);
-  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
-  const safeUrl = value => {
-    try {
-      const url = new URL(value);
-      return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
-    } catch {
-      return '';
-    }
-  };
-
-  if (form) {
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      const note = document.querySelector('#form-note');
-      const submit = form.querySelector('[type="submit"]');
-      const values = new FormData(form);
-      const payload = {
-        name: String(values.get('name') || '').trim(),
-        email: String(values.get('email') || '').trim(),
-        request_type: String(values.get('type') || '').trim(),
-        message: String(values.get('message') || '').trim()
-      };
-
-      if (submit) submit.disabled = true;
-      if (note) note.textContent = isEnglish ? 'Sending your message…' : 'Envoi de votre message…';
-
-      try {
-        const { error } = await db.from('contact_messages').insert(payload);
-        if (error) throw error;
-        if (note) note.textContent = isEnglish
-          ? 'Thank you. Your message has been sent to Antiquité School.'
-          : 'Merci ! Votre message a bien été transmis à Antiquité School.';
-        form.reset();
-      } catch (error) {
-        console.error('Antiquité School contact form:', error);
-        if (note) note.textContent = isEnglish
-          ? 'Your message could not be sent right now. Please email luqmanafrika@gmail.com.'
-          : 'Votre message ne peut pas être envoyé pour le moment. Écrivez à luqmanafrika@gmail.com.';
-      } finally {
-        if (submit) submit.disabled = false;
-      }
-    }, true);
-  }
-
-  (async () => {
-    try {
-      const { data: artists, error: artistError } = await db
-        .from('artists')
-        .select('name,genre,bio,image_url,instagram_url,spotify_url')
-        .eq('status', 'published')
-        .order('created_at', { ascending: false });
-      if (artistError) throw artistError;
-
-      if (artists?.length) {
-        const grid = document.querySelector('#artist-grid');
-        if (grid) {
-          grid.innerHTML = artists.map(artist => {
-            const image = safeUrl(artist.image_url);
-            const instagram = safeUrl(artist.instagram_url);
-            const spotify = safeUrl(artist.spotify_url);
-            return '<article class="artist-card"><div class="artist-art artist-a">' +
-              (image ? '<img class="artist-photo" src="' + escapeHtml(image) + '" alt="' + escapeHtml(artist.name) + '" loading="lazy">' : '<span>AS✳</span>') +
-              '</div><div class="artist-info"><span class="tag">' + escapeHtml(artist.genre || (isEnglish ? 'ANTIQUITÉ SCHOOL ARTIST' : 'ARTISTE ANTIQUITÉ SCHOOL')) +
-              '</span><h3>' + escapeHtml(artist.name) + '</h3><p>' + escapeHtml(artist.bio || (isEnglish ? 'Official Antiquité School artist profile.' : 'Profil officiel Antiquité School.')) + '</p>' +
-              (instagram ? '<a class="under-link" href="' + escapeHtml(instagram) + '" target="_blank" rel="noopener noreferrer">Instagram ↗</a>' : '') +
-              (spotify ? '<a class="under-link" href="' + escapeHtml(spotify) + '" target="_blank" rel="noopener noreferrer">' + (isEnglish ? 'Listen ↗' : 'Écouter ↗') + '</a>' : '') +
-              '</div></article>';
-          }).join('');
-        }
-      }
-
-      const { data: releases, error: releaseError } = await db
-        .from('releases')
-        .select('title,artist_name,format,release_date,cover_url,streaming_url,description')
-        .eq('status', 'published')
-        .order('release_date', { ascending: false });
-      if (releaseError) throw releaseError;
-
-      if (releases?.length && releaseGrid) {
-        releaseGrid.innerHTML = releases.map(release => {
-          const cover = safeUrl(release.cover_url);
-          const streaming = safeUrl(release.streaming_url);
-          const date = release.release_date
-            ? new Date(release.release_date + 'T00:00:00').toLocaleDateString(isEnglish ? 'en-GB' : 'fr-FR')
-            : '';
-          return '<article data-title="' + escapeHtml(release.title + ' ' + release.artist_name) + '" data-type="' + escapeHtml(release.format) +
-            '"><div class="cover release-cover">' + (cover
-              ? '<img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(isEnglish ? 'Cover for ' : 'Pochette de ') + escapeHtml(release.title) + '" loading="lazy">'
-              : '<b>' + escapeHtml(release.title) + '</b>') +
-            '</div><h3>' + escapeHtml(release.title) + '</h3><p><strong>' + escapeHtml(release.artist_name) + '</strong>' +
-            (release.description ? ' — ' + escapeHtml(release.description) : '') + '</p><span class="release-type">' +
-            escapeHtml(release.format.toUpperCase()) + (date ? ' · ' + escapeHtml(date) : '') + '</span>' +
-            (streaming ? '<p><a class="under-link" href="' + escapeHtml(streaming) + '" target="_blank" rel="noopener noreferrer">' +
-              (isEnglish ? 'Listen ↗' : 'Écouter ↗') + '</a></p>' : '') + '</article>';
-        }).join('');
-        releaseCards = [...releaseGrid.querySelectorAll('article')];
-        filterReleases();
-      }
-    } catch (error) {
-      console.warn('Antiquité School public data could not be loaded:', error);
-    }
-  })();
+'use strict';
+const en=document.documentElement.lang==='en', cfg=window.ANTIQUITE_SUPABASE_CONFIG||{}, form=document.querySelector('#contact-form');
+const toggle=document.querySelector('.menu-toggle'), nav=document.querySelector('#nav');
+if(toggle&&nav){
+ const close=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label',en?'Open menu':'Ouvrir le menu');toggle.textContent='☰';};
+ toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?(en?'Close menu':'Fermer le menu'):(en?'Open menu':'Ouvrir le menu'));toggle.textContent=open?'×':'☰';});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();toggle.focus();}});
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
+}
+const search=document.querySelector('#release-search'), filter=document.querySelector('#release-filter'), grid=document.querySelector('#release-grid');
+let cards=grid?[...grid.querySelectorAll('article')]:[], empty=null;
+if(grid){empty=document.createElement('p');empty.className='fine';empty.id='release-empty-state';empty.setAttribute('role','status');empty.setAttribute('aria-live','polite');empty.hidden=true;empty.textContent=en?'No releases match your search.':'Aucune sortie ne correspond à votre recherche.';grid.insertAdjacentElement('afterend',empty);}
+function filterReleases(){const q=(search?.value||'').trim().toLocaleLowerCase(en?'en':'fr'), kind=filter?.value||'all';let count=0;cards.forEach(card=>{const match=(card.dataset.title||card.textContent||'').toLocaleLowerCase(en?'en':'fr').includes(q)&&(kind==='all'||card.dataset.type===kind);card.hidden=!match;if(match)count++;});if(empty)empty.hidden=count!==0;}
+search?.addEventListener('input',filterReleases);filter?.addEventListener('change',filterReleases);filterReleases();
+const note=document.querySelector('#form-note'), say=m=>{if(note)note.textContent=m;};
+if(!cfg.url||!cfg.anonKey||!window.supabase){
+ form?.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const v=new FormData(form), subject=encodeURIComponent((en?'Enquiry — Antiquité School / ':'Contact — Antiquité School / ')+v.get('type'));
+ const body=en?'Name: '+v.get('name')+'\nEmail: '+v.get('email')+'\nType: '+v.get('type')+'\n\nMessage:\n'+v.get('message'):'Nom : '+v.get('name')+'\nE-mail : '+v.get('email')+'\nType : '+v.get('type')+'\n\nMessage :\n'+v.get('message');
+ say(en?'Your email app should open with the enquiry prepared. Send it there to contact the label.':'Votre application e-mail devrait s’ouvrir avec le message préparé. Envoyez-le depuis cette application pour contacter le label.');
+ window.location.href='mailto:luqmanafrika@gmail.com?subject='+subject+'&body='+encodeURIComponent(body);});
+ return;
+}
+const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'?u.href:'';}catch{return '';}};
+if(form)form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const btn=form.querySelector('[type=submit]'),v=new FormData(form),payload={name:String(v.get('name')||'').trim(),email:String(v.get('email')||'').trim(),request_type:String(v.get('type')||'').trim(),message:String(v.get('message')||'').trim()};if(btn)btn.disabled=true;say(en?'Sending your enquiry…':'Envoi de votre demande…');try{const {error}=await db.from('contact_messages').insert(payload);if(error)throw error;form.reset();say(en?'Thank you. Your enquiry has been sent to Antiquité School.':'Merci ! Votre demande a bien été transmise à Antiquité School.');}catch(error){console.error('Antiquité School contact form:',error);say(en?'Your enquiry could not be sent. Please email luqmanafrika@gmail.com.':'Votre demande n’a pas pu être envoyée. Écrivez à luqmanafrika@gmail.com.');}finally{if(btn)btn.disabled=false;}});
+async function loadArtists(){const el=document.querySelector('#artist-grid');if(!el)return;try{const {data,error}=await db.from('artists').select('name,genre,bio,image_url,instagram_url,spotify_url').eq('status','published').order('created_at',{ascending:false});if(error)throw error;if(!data?.length)return;el.innerHTML=data.map(a=>{const image=safeUrl(a.image_url),ig=safeUrl(a.instagram_url),sp=safeUrl(a.spotify_url);return '<article class="artist-card"><div class="artist-art artist-a">'+(image?'<img class="artist-photo" src="'+esc(image)+'" alt="'+esc(a.name)+'" loading="lazy">':'<span>AS✳</span>')+'</div><div class="artist-info"><span class="tag">'+esc(a.genre||(en?'ANTIQUITÉ SCHOOL ARTIST':'ARTISTE ANTIQUITÉ SCHOOL'))+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a.bio||(en?'Official Antiquité School artist profile.':'Profil officiel Antiquité School.'))+'</p>'+(ig?'<a class="under-link" href="'+esc(ig)+'" target="_blank" rel="noopener noreferrer">Instagram ↗</a>':'')+(sp?'<a class="under-link" href="'+esc(sp)+'" target="_blank" rel="noopener noreferrer">'+(en?'Listen ↗':'Écouter ↗')+'</a>':'')+'</div></article>';}).join('');}catch(e){console.warn('Artists query failed; static content retained.',e);}}
+async function loadReleases(){if(!grid)return;try{const {data,error}=await db.from('releases').select('title,artist_name,format,release_date,cover_url,streaming_url,description').eq('status','published').order('release_date',{ascending:false});if(error)throw error;if(!data?.length)return;grid.innerHTML=data.map(r=>{const cover=safeUrl(r.cover_url),link=safeUrl(r.streaming_url),date=r.release_date?new Date(r.release_date+'T00:00:00').toLocaleDateString(en?'en-GB':'fr-FR'):'';return '<article data-title="'+esc(r.title+' '+r.artist_name)+'" data-type="'+esc(r.format)+'"><div class="cover release-cover">'+(cover?'<img src="'+esc(cover)+'" alt="'+esc(en?'Cover for ':'Pochette de ')+esc(r.title)+'" loading="lazy">':'<b>'+esc(r.title)+'</b>')+'</div><h3>'+esc(r.title)+'</h3><p><strong>'+esc(r.artist_name)+'</strong>'+(r.description?' — '+esc(r.description):'')+'</p><span class="release-type">'+esc(String(r.format||'').toUpperCase())+(date?' · '+esc(date):'')+'</span>'+(link?'<p><a class="under-link" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+(en?'Listen ↗':'Écouter ↗')+'</a></p>':'')+'</article>';}).join('');cards=[...grid.querySelectorAll('article')];filterReleases();}catch(e){console.warn('Releases query failed; static content retained.',e);}}
+loadArtists();loadReleases();
 })();
