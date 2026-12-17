@@ -28,6 +28,11 @@ create table if not exists public.contact_messages (
   message text not null, created_at timestamptz not null default now()
 );
 
+-- Indexes for public catalogue filtering and admin inbox ordering.
+create index if not exists artists_status_created_at_idx on public.artists (status, created_at desc);
+create index if not exists releases_status_release_date_idx on public.releases (status, release_date desc);
+create index if not exists contact_messages_created_at_idx on public.contact_messages (created_at desc);
+
 alter table public.user_roles enable row level security;
 alter table public.artists enable row level security;
 alter table public.releases enable row level security;
