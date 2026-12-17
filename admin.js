@@ -1,46 +1,29 @@
 (() => {
-  const cfg=window.ANTIQUITE_SUPABASE_CONFIG||{};
-  const setup=document.querySelector('#setup-notice'),login=document.querySelector('#login-panel'),dashboard=document.querySelector('#dashboard');
-  const status=(id,msg)=>{const el=document.getElementById(id);if(el)el.textContent=msg};
-  if(!cfg.url||!cfg.anonKey||!window.supabase){setup.hidden=false;return;}
-  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-  const esc=(v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const formObject=form=>Object.fromEntries(new FormData(form).entries());
-  async function showSession(){
-    const {data:{user},error:userError}=await client.auth.getUser();
-    if(userError||!user){login.hidden=false;dashboard.hidden=true;return;}
-    const {data:role,error}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
-    if(error||role?.role!=='admin'){await client.auth.signOut();login.hidden=false;dashboard.hidden=true;status('login-status',"Ce compte n'a pas les droits administrateur.");return;}
-    login.hidden=true;dashboard.hidden=false;document.querySelector('#admin-email').textContent=user.email||'Administrateur';await refresh();
-  }
-  async function refresh(){
-    const [artists,releases,messages]=await Promise.all([
-      client.from('artists').select('*').order('created_at',{ascending:false}),
-      client.from('releases').select('*').order('created_at',{ascending:false}),
-      client.from('contact_messages').select('*').order('created_at',{ascending:false})
-    ]);
-    for(const r of [artists,releases,messages])if(r.error){status('dashboard-status','Erreur de chargement : '+r.error.message);return;}
-    document.querySelector('#artist-count').textContent=artists.data.length;
-    document.querySelector('#release-count').textContent=releases.data.length;
-    document.querySelector('#message-count').textContent=messages.data.length;
-    document.querySelector('#artists-list').innerHTML=artists.data.map(x=>'<article class="admin-record"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.genre||'Genre non précisé')+' · '+esc(x.status)+'</small></div><button data-delete-artist="'+x.id+'" class="clear-button">Supprimer</button></article>').join('')||'<p class="fine">Aucun artiste enregistré.</p>';
-    document.querySelector('#releases-list').innerHTML=releases.data.map(x=>'<article class="admin-record"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist_name)+' · '+esc(x.format)+' · '+esc(x.status)+'</small></div><button data-delete-release="'+x.id+'" class="clear-button">Supprimer</button></article>').join('')||'<p class="fine">Aucune sortie enregistrée.</p>';
-    document.querySelector('#messages-list').innerHTML=messages.data.map(x=>'<article class="admin-message"><strong>'+esc(x.name)+'</strong> · <a href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a><small>'+esc(x.request_type)+' · '+new Date(x.created_at).toLocaleString('fr-FR')+'</small><p>'+esc(x.message)+'</p></article>').join('')||'<p class="fine">Aucun message reçu.</p>';
-  }
-  const resetForm=document.querySelector('#password-reset-form');
-  client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){login.hidden=false;resetForm.hidden=false;dashboard.hidden=true;status('login-status','Choisissez un nouveau mot de passe.');}});
-  resetForm?.addEventListener('submit',async e=>{e.preventDefault();const password=new FormData(resetForm).get('password');status('login-status','Mise à jour du mot de passe...');const {error}=await client.auth.updateUser({password});if(error){status('login-status','Mise à jour impossible : '+error.message);return;}resetForm.reset();resetForm.hidden=true;status('login-status','Mot de passe modifié. Vous pouvez vous connecter.');await client.auth.signOut();});
-  document.querySelector('#reset-password')?.addEventListener('click',async()=>{
-    const email=String(document.querySelector('#login-form [name="email"]').value||'').trim();
-    if(!email){status('login-status','Saisissez votre adresse e-mail avant de demander un lien.');return;}
-    status('login-status','Demande de réinitialisation...');
-    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/admin.html'});
-    status('login-status',error?'Impossible d’envoyer le lien : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation va être envoyé.');
-  });
-  document.querySelector('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=formObject(e.currentTarget);status('login-status','Connexion...');const {error}=await client.auth.signInWithPassword({email:d.email,password:d.password});if(error){status('login-status','Connexion impossible : '+error.message);return;}await showSession();});
-  document.querySelector('#logout-button').addEventListener('click',async()=>{await client.auth.signOut();await showSession();});
-  document.querySelector('#artist-form').addEventListener('submit',async e=>{e.preventDefault();const d=formObject(e.currentTarget);['genre','bio','image_url','instagram_url','spotify_url'].forEach(k=>{if(!d[k])d[k]=null;});const {error}=await client.from('artists').insert(d);if(error){status('dashboard-status','Erreur artiste : '+error.message);return;}e.currentTarget.reset();status('dashboard-status','Artiste enregistré.');await refresh();});
-  document.querySelector('#release-form-admin').addEventListener('submit',async e=>{e.preventDefault();const d=formObject(e.currentTarget);['release_date','cover_url','streaming_url','description'].forEach(k=>{if(!d[k])d[k]=null;});const {error}=await client.from('releases').insert(d);if(error){status('dashboard-status','Erreur sortie : '+error.message);return;}e.currentTarget.reset();status('dashboard-status','Sortie enregistrée.');await refresh();});
-  document.addEventListener('click',async e=>{const a=e.target.closest('[data-delete-artist]'),r=e.target.closest('[data-delete-release]');if(a&&confirm('Supprimer cet artiste ?')){const {error}=await client.from('artists').delete().eq('id',a.dataset.deleteArtist);status('dashboard-status',error?error.message:'Artiste supprimé.');await refresh();}if(r&&confirm('Supprimer cette sortie ?')){const {error}=await client.from('releases').delete().eq('id',r.dataset.deleteRelease);status('dashboard-status',error?error.message:'Sortie supprimée.');await refresh();}});
-  showSession();
+'use strict';
+const cfg=window.ANTIQUITE_SUPABASE_CONFIG||{},$=s=>document.querySelector(s),setup=$('#setup-notice'),login=$('#login-panel'),dashboard=$('#dashboard');
+const status=(id,msg)=>{const el=document.getElementById(id);if(el)el.textContent=msg;};
+if(!cfg.url||!cfg.anonKey||!window.supabase){if(setup)setup.hidden=false;return;}
+const db=window.supabase.createClient(cfg.url,cfg.anonKey),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const values=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));
+const nullable=(d,keys)=>{keys.forEach(k=>{if(!d[k])d[k]=null;});return d;};
+function urlError(d,keys){for(const k of keys){if(!d[k])continue;try{const u=new URL(d[k]);if(u.protocol!=='https:'||u.username||u.password)return 'Utilisez uniquement des URL HTTPS publiques, sans identifiants.';}catch{return 'Une URL saisie est invalide. Vérifiez le format https://…';}}return '';}
+function busy(f,on,label){const b=f.querySelector('[type=submit]');if(!b)return;if(on){b.dataset.label=b.textContent;b.disabled=true;b.textContent='Enregistrement…';}else{b.disabled=false;b.textContent=b.dataset.label||label;}}
+async function refresh(){try{const [a,r,m]=await Promise.all([db.from('artists').select('*').order('created_at',{ascending:false}),db.from('releases').select('*').order('created_at',{ascending:false}),db.from('contact_messages').select('*').order('created_at',{ascending:false})]);for(const x of [a,r,m])if(x.error)throw x.error;
+ $('#artist-count').textContent=a.data.length;$('#release-count').textContent=r.data.length;$('#message-count').textContent=m.data.length;
+ $('#artists-list').innerHTML=a.data.map(x=>'<article class="admin-record"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.genre||'Genre non précisé')+' · '+esc(x.status)+'</small></div><button type="button" data-delete-artist="'+esc(x.id)+'" class="clear-button">Supprimer</button></article>').join('')||'<p class="fine">Aucun artiste enregistré.</p>';
+ $('#releases-list').innerHTML=r.data.map(x=>'<article class="admin-record"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist_name)+' · '+esc(x.format)+' · '+esc(x.status)+'</small></div><button type="button" data-delete-release="'+esc(x.id)+'" class="clear-button">Supprimer</button></article>').join('')||'<p class="fine">Aucune sortie enregistrée.</p>';
+ $('#messages-list').innerHTML=m.data.map(x=>'<article class="admin-message"><strong>'+esc(x.name)+'</strong> · <a href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a><small>'+esc(x.request_type)+' · '+esc(new Date(x.created_at).toLocaleString('fr-FR'))+'</small><p>'+esc(x.message)+'</p></article>').join('')||'<p class="fine">Aucun message reçu.</p>';
+ status('dashboard-status','');
+ }catch(e){console.error('Admin refresh:',e);status('dashboard-status','Chargement impossible. Vérifiez la connexion puis actualisez la page.');}}
+async function showSession(){try{const {data,error}=await db.auth.getUser();if(error)throw error;const user=data?.user;if(!user){login.hidden=false;dashboard.hidden=true;return;}const {data:role,error:re}=await db.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(re)throw re;if(role?.role!=='admin'){await db.auth.signOut();login.hidden=false;dashboard.hidden=true;status('login-status',"Ce compte n'a pas les droits administrateur.");return;}login.hidden=true;dashboard.hidden=false;$('#admin-email').textContent=user.email||'Administrateur';await refresh();}catch(e){console.error('Admin session:',e);login.hidden=false;dashboard.hidden=true;status('login-status','Vérification de la connexion impossible. Réessayez.');}}
+const reset=$('#password-reset-form');
+db.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){login.hidden=false;reset.hidden=false;dashboard.hidden=true;status('login-status','Choisissez un nouveau mot de passe.');}});
+reset?.addEventListener('submit',async e=>{e.preventDefault();const b=reset.querySelector('[type=submit]');if(b)b.disabled=true;status('login-status','Mise à jour du mot de passe…');try{const password=new FormData(reset).get('password'),{error}=await db.auth.updateUser({password});if(error)throw error;reset.reset();reset.hidden=true;status('login-status','Mot de passe modifié. Vous pouvez vous reconnecter.');await db.auth.signOut();}catch(err){console.error('Password reset:',err);status('login-status','Mise à jour impossible. Vérifiez le lien reçu ou demandez-en un nouveau.');}finally{if(b)b.disabled=false;}});
+$('#reset-password')?.addEventListener('click',async()=>{const email=String($('#login-form [name=email]').value||'').trim();if(!email){status('login-status','Saisissez votre adresse e-mail avant de demander un lien.');return;}const b=$('#reset-password');b.disabled=true;status('login-status','Demande de réinitialisation…');try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;status('login-status','Si cette adresse correspond à un compte, un lien de réinitialisation va être envoyé.');}catch(e){console.error('Reset email:',e);status('login-status','Impossible de demander le lien. Vérifiez la configuration e-mail et réessayez.');}finally{b.disabled=false;}});
+$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,d=values(f),b=f.querySelector('[type=submit]');if(b)b.disabled=true;status('login-status','Connexion…');try{const {error}=await db.auth.signInWithPassword({email:d.email,password:d.password});if(error)throw error;await showSession();}catch(err){console.error('Admin login:',err);status('login-status','Connexion impossible. Vérifiez vos identifiants ou réessayez plus tard.');}finally{if(b)b.disabled=false;}});
+$('#logout-button').addEventListener('click',async()=>{try{const {error}=await db.auth.signOut();if(error)throw error;await showSession();}catch(e){console.error('Admin logout:',e);status('dashboard-status','Déconnexion impossible. Réessayez.');}});
+$('#artist-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,d=nullable(values(f),['genre','bio','image_url','instagram_url','spotify_url']),problem=urlError(d,['image_url','instagram_url','spotify_url']);if(problem){status('dashboard-status',problem);return;}busy(f,true);try{const {error}=await db.from('artists').insert(d);if(error)throw error;f.reset();status('dashboard-status','Artiste enregistré.');await refresh();}catch(err){console.error('Save artist:',err);status('dashboard-status','Enregistrement de l’artiste impossible. Vérifiez les champs et les droits.');}finally{busy(f,false,'Enregistrer l’artiste +');}});
+$('#release-form-admin').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,d=nullable(values(f),['release_date','cover_url','streaming_url','description']),problem=urlError(d,['cover_url','streaming_url']);if(problem){status('dashboard-status',problem);return;}busy(f,true);try{const {error}=await db.from('releases').insert(d);if(error)throw error;f.reset();status('dashboard-status','Sortie enregistrée.');await refresh();}catch(err){console.error('Save release:',err);status('dashboard-status','Enregistrement de la sortie impossible. Vérifiez les champs et les droits.');}finally{busy(f,false,'Enregistrer la sortie +');}});
+document.addEventListener('click',async e=>{const t=e.target instanceof Element?e.target:null;if(!t)return;const a=t.closest('[data-delete-artist]'),r=t.closest('[data-delete-release]');if(!a&&!r)return;const artist=Boolean(a),b=a||r;if(!confirm('Supprimer '+(artist?'cet artiste':'cette sortie')+' ? Cette action est définitive.'))return;b.disabled=true;try{const result=artist?await db.from('artists').delete().eq('id',b.dataset.deleteArtist):await db.from('releases').delete().eq('id',b.dataset.deleteRelease);if(result.error)throw result.error;status('dashboard-status',artist?'Artiste supprimé.':'Sortie supprimée.');await refresh();}catch(err){console.error('Delete record:',err);status('dashboard-status','Suppression impossible. Vérifiez les droits et réessayez.');b.disabled=false;}});
+showSession();
 })();
