@@ -17,7 +17,12 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 4. Définir le répertoire de publication à la racine : `.`.
 5. Déployer puis tester les pages `/`, `/about.html` et `/admin.html` sur l'URL Netlify attribuée.
 
-## Espace presse\n- Page française : `/press.html` ; page anglaise : `/en/press.html`.\n- Présentation institutionnelle, fiche d’identité et visuels SVG disponibles dans le dépôt.\n- Les ressources ne remplacent pas un kit haute définition ; confirmer les droits et crédits avant toute republication.\n\n## Administration
+## Espace presse
+- Page française : `/press.html` ; page anglaise : `/en/press.html`.
+- Présentation institutionnelle, fiche d’identité et visuels SVG disponibles dans le dépôt.
+- Les ressources ne remplacent pas un kit haute définition ; confirmer les droits et crédits avant toute republication.
+
+## Administration
 - Ouvrir `/admin.html`.
 - Se connecter avec un utilisateur Supabase Authentication auquel le rôle `admin` a été attribué dans `public.user_roles`.
 - Les inscriptions publiques ne sont pas proposées.
