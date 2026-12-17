@@ -7,7 +7,7 @@ const planKey='antiquite-school-release-planner-v1',planForm=document.querySelec
  const cfg=window.ANTIQUITE_SUPABASE_CONFIG||{};
  if(!cfg.url||!cfg.anonKey||!window.supabase)return;
  const db=window.supabase.createClient(cfg.url,cfg.anonKey);
- const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const safeUrl=v=>{try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}};
  const form=document.querySelector('#contact-form');
  form?.addEventListener('submit',async e=>{
    e.preventDefault();e.stopImmediatePropagation();
@@ -21,12 +21,12 @@ const planKey='antiquite-school-release-planner-v1',planForm=document.querySelec
   const {data:artists}=await db.from('artists').select('name,genre,bio,image_url,instagram_url,spotify_url').eq('status','published').order('created_at',{ascending:false});
   if(artists?.length){
    const grid=document.querySelector('#artist-grid');
-   grid.innerHTML=artists.map(a=>'<article class="artist-card"><div class="artist-art artist-a">'+(a.image_url?'<img src="'+esc(a.image_url)+'" alt="'+esc(a.name)+'" loading="lazy">':'<span>AS✳</span>')+'</div><div class="artist-info"><span class="tag">'+esc(a.genre||'ARTISTE ANTIQUITÉ SCHOOL')+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a.bio||'Profil officiel Antiquité School.')+'</p>'+(a.instagram_url?'<a class="under-link" href="'+esc(a.instagram_url)+'" target="_blank" rel="noopener">Instagram ↗</a>':'')+(a.spotify_url?'<a class="under-link" href="'+esc(a.spotify_url)+'" target="_blank" rel="noopener">Écouter ↗</a>':'')+'</div></article>').join('');
+   grid.innerHTML=artists.map(a=>'<article class="artist-card"><div class="artist-art artist-a">'+(safeUrl(a.image_url)?'<img src="'+esc(safeUrl(a.image_url))+'" alt="'+esc(a.name)+'" loading="lazy">':'<span>AS✳</span>')+'</div><div class="artist-info"><span class="tag">'+esc(a.genre||'ARTISTE ANTIQUITÉ SCHOOL')+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a.bio||'Profil officiel Antiquité School.')+'</p>'+(safeUrl(a.instagram_url)?'<a class="under-link" href="'+esc(safeUrl(a.instagram_url))+'" target="_blank" rel="noopener">Instagram ↗</a>':'')+(safeUrl(a.spotify_url)?'<a class="under-link" href="'+esc(safeUrl(a.spotify_url))+'" target="_blank" rel="noopener">Écouter ↗</a>':'')+'</div></article>').join('');
   }
   const {data:releases}=await db.from('releases').select('title,artist_name,format,release_date,cover_url,streaming_url,description').eq('status','published').order('release_date',{ascending:false});
   if(releases?.length){
    const grid=document.querySelector('#release-grid');
-   grid.innerHTML=releases.map(x=>'<article data-title="'+esc(x.title+' '+x.artist_name)+'" data-type="'+esc(x.format)+'"><div class="cover c1">'+(x.cover_url?'<img src="'+esc(x.cover_url)+'" alt="Pochette '+esc(x.title)+'" loading="lazy">':'<b>'+esc(x.title)+'</b>')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.artist_name)+(x.description?' — '+esc(x.description):'')+'</p><span class="release-type">'+esc(x.format.toUpperCase())+(x.release_date?' · '+new Date(x.release_date+'T00:00:00').toLocaleDateString('fr-FR'):'')+'</span>'+(x.streaming_url?'<p><a class="under-link" href="'+esc(x.streaming_url)+'" target="_blank" rel="noopener">Écouter ↗</a></p>':'')+'</article>').join('');
+   grid.innerHTML=releases.map(x=>'<article data-title="'+esc(x.title+' '+x.artist_name)+'" data-type="'+esc(x.format)+'"><div class="cover c1">'+(safeUrl(x.cover_url)?'<img src="'+esc(safeUrl(x.cover_url))+'" alt="Pochette '+esc(x.title)+'" loading="lazy">':'<b>'+esc(x.title)+'</b>')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.artist_name)+(x.description?' — '+esc(x.description):'')+'</p><span class="release-type">'+esc(x.format.toUpperCase())+(x.release_date?' · '+new Date(x.release_date+'T00:00:00').toLocaleDateString('fr-FR'):'')+'</span>'+(safeUrl(x.streaming_url)?'<p><a class="under-link" href="'+esc(safeUrl(x.streaming_url))+'" target="_blank" rel="noopener">Écouter ↗</a></p>':'')+'</article>').join('');
    releaseCards.splice(0,releaseCards.length,...grid.querySelectorAll('article'));filterReleases();
   }
  }catch(err){console.warn('Antiquité School public data:',err);}
