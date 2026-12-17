@@ -60,3 +60,5 @@
 footer{gap:24px;flex-wrap:wrap}
 @media(max-width:900px){.business-pillars{grid-template-columns:1fr}.business-pillars article{min-height:0}.journal-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.hero{min-height:680px;height:auto;padding-top:145px}.journal-feature{grid-template-columns:1fr}.journal-feature>img{max-width:260px}.footer-links{width:100%;gap:14px}}
+
+.founder-portrait{position:relative;max-width:420px;border:1px solid rgba(215,173,98,.35);background:#111712;overflow:hidden}.founder-portrait img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 22%}.founder-portrait span{display:block;padding:14px 18px;color:var(--gold);font-size:9px;letter-spacing:.17em}.hero{padding-top:125px}@media(max-width:800px){.hero{padding-top:110px;min-height:760px}}@media(max-width:600px){.hero{padding-top:105px;min-height:700px}}
