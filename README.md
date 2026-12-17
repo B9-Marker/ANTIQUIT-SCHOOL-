@@ -22,6 +22,14 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Présentation institutionnelle, fiche d’identité et visuels SVG disponibles dans le dépôt.
 - Les ressources ne remplacent pas un kit haute définition ; confirmer les droits et crédits avant toute republication.
 
+## Sécurité Supabase
+- RLS est activé sur les quatre tables exposées : `artists`, `releases`, `contact_messages` et `user_roles`.
+- Les visiteurs anonymes peuvent uniquement lire les fiches et sorties publiées et envoyer une demande de contact.
+- Les visiteurs ne peuvent pas modifier le catalogue, lire les messages reçus ou consulter les rôles administrateur.
+- Les opérations de gestion du catalogue et la lecture des messages sont réservées au rôle administrateur, contrôlé côté base.
+- Les privilèges par défaut du rôle de migration `postgres` sont restreints pour les futures tables, séquences et fonctions du schéma public.
+- Le contrôle Supabase signale encore la protection contre les mots de passe compromis comme désactivée. Cette option dépend du plan Supabase ; vérifier sa disponibilité avant le lancement.
+
 ## Administration
 - Ouvrir `/admin.html`.
 - Se connecter avec un utilisateur Supabase Authentication auquel le rôle `admin` a été attribué dans `public.user_roles`.
