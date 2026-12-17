@@ -24,7 +24,12 @@ if(form){
  const render=()=>{if(!siteKey||!widget||!window.turnstile||widget.dataset.ready)return;
   try{widgetId=window.turnstile.render(widget,{sitekey:siteKey,language:en?'en':'fr',action:'contact',callback:t=>token=t,'expired-callback':()=>token='','error-callback':()=>{token='';say(en?'Security check failed. Please retry.':'La vérification a échoué. Réessayez.');}});widget.dataset.ready='1';}catch(e){console.warn('Turnstile unavailable',e);}
  };
- if(siteKey){if(window.turnstile)render();else document.querySelector('#turnstile-loader')?.addEventListener('load',render,{once:true});}
+ if(siteKey){
+  // The Turnstile API is loaded asynchronously; handle both load orders to avoid
+  // missing its load event on fast mobile connections.
+  const waitForTurnstile=()=>{if(window.turnstile){render();return;}if(Date.now()-started<10000){setTimeout(waitForTurnstile,100);}else{say(en?'Security verification could not be loaded. Please use the email contact below.':'La vérification de sécurité n’a pas pu être chargée. Utilisez le contact e-mail ci-dessous.');}};
+  waitForTurnstile();
+ }
  const emailFallback=p=>{const subject=encodeURIComponent((en?'Enquiry — Antiquité School / ':'Contact — Antiquité School / ')+p.request_type);
   const body=en?'Name: '+p.name+'\nEmail: '+p.email+'\nType: '+p.request_type+'\n\nMessage:\n'+p.message:'Nom : '+p.name+'\nE-mail : '+p.email+'\nType : '+p.request_type+'\n\nMessage :\n'+p.message;
   say(en?'The secure online form is not configured yet. Send the prepared email to contact the label.':'Le formulaire sécurisé n’est pas encore configuré. Envoyez le message préparé par e-mail pour contacter le label.');
