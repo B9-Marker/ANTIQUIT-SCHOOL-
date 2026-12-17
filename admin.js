@@ -7,11 +7,11 @@
   const esc=(v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const formObject=form=>Object.fromEntries(new FormData(form).entries());
   async function showSession(){
-    const {data:{session}}=await client.auth.getSession();
-    if(!session){login.hidden=false;dashboard.hidden=true;return;}
-    const {data:role,error}=await client.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle();
+    const {data:{user},error:userError}=await client.auth.getUser();
+    if(userError||!user){login.hidden=false;dashboard.hidden=true;return;}
+    const {data:role,error}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
     if(error||role?.role!=='admin'){await client.auth.signOut();login.hidden=false;dashboard.hidden=true;status('login-status',"Ce compte n'a pas les droits administrateur.");return;}
-    login.hidden=true;dashboard.hidden=false;document.querySelector('#admin-email').textContent=session.user.email||'Administrateur';await refresh();
+    login.hidden=true;dashboard.hidden=false;document.querySelector('#admin-email').textContent=user.email||'Administrateur';await refresh();
   }
   async function refresh(){
     const [artists,releases,messages]=await Promise.all([
