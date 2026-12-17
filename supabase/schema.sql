@@ -98,3 +98,12 @@ for select to authenticated using (public.is_label_admin());
 -- insert into public.user_roles (user_id, role)
 -- values ('UUID_DU_COMPTE_FONDATEUR', 'admin')
 -- on conflict (user_id) do update set role = excluded.role;
+
+-- Autorisations SQL complémentaires ; les politiques RLS ci-dessus restent obligatoires.
+grant usage on schema public to anon, authenticated;
+grant select on public.artists, public.releases to anon, authenticated;
+grant insert, update, delete on public.artists, public.releases to authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select on public.contact_messages to authenticated;
+grant select on public.user_roles to authenticated;
+grant execute on function public.is_label_admin() to anon, authenticated;
