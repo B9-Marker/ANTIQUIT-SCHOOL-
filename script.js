@@ -44,7 +44,13 @@ if(form){
    if(error||!data?.ok)throw error||new Error(data?.error||'Submission failed');
    form.reset();token='';if(window.turnstile&&widgetId!==null)window.turnstile.reset(widgetId);started=Date.now();
    say(en?'Thank you. Your enquiry has been sent securely.':'Merci ! Votre demande a été transmise de manière sécurisée.');
-  }catch(err){console.error('Contact submission failed',err);say(en?'Secure delivery is unavailable. Please email luqmanafrika@gmail.com.':'L’envoi sécurisé est indisponible. Écrivez à luqmanafrika@gmail.com.');}
+  }catch(err){
+   console.error('Contact submission failed',err);
+   // Turnstile tokens are single-use: clear and renew after any failed attempt.
+   token='';
+   if(window.turnstile&&widgetId!==null){try{window.turnstile.reset(widgetId);}catch(resetError){console.warn('Turnstile reset failed',resetError);}}
+   say(en?'Secure delivery is unavailable. Please try again or email luqmanafrika@gmail.com.':'L’envoi sécurisé est indisponible. Réessayez ou écrivez à luqmanafrika@gmail.com.');
+  }
   finally{if(btn)btn.disabled=false;}
  });
 }
