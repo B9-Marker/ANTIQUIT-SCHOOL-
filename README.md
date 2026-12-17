@@ -72,6 +72,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 ## Activation anti-spam (configuration partielle — validation finale requise)
 - Le formulaire FR/EN charge le widget Cloudflare Turnstile avec la Site Key publique configurée dans `supabase-config.js`.
 - L'Edge Function `submit-contact` est déployée et vérifie le jeton côté serveur avant l'insertion dans `contact_messages`.
+- Les droits d'insertion directs sur `contact_messages` ont été retirés à `anon` et `authenticated` : les visiteurs ne peuvent plus contourner Turnstile en appelant directement l'API REST. Seule la fonction serveur utilise le rôle de service pour enregistrer les demandes.
 - La clé secrète doit rester dans Supabase Edge Function Secrets sous `TURNSTILE_SECRET_KEY` ; elle ne doit jamais être stockée dans GitHub ni dans le navigateur.
 - L'enregistrement du secret a été confirmé par l'administrateur du projet, mais sa valeur ne peut pas être lue depuis le dépôt. Un test réel du formulaire reste à effectuer.
 - Le nom d'hôte autorisé dans le widget doit inclure le domaine final du site avant les tests en ligne. Le nom d'hôte définitif n'est pas encore choisi ; ne pas considérer `localhost` comme le domaine de production.
