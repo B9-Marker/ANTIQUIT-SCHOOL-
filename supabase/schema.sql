@@ -100,8 +100,19 @@ create policy "Admins read contact messages" on public.contact_messages for sele
 -- Legacy SECURITY DEFINER helper is no longer used by the policies.
 drop function if exists public.is_label_admin();
 
+-- Remove broad project-level/default grants that would bypass the intended least-privilege model.
+revoke all privileges on table public.artists, public.releases, public.contact_messages, public.user_roles
+  from anon, authenticated;
+
+-- Public visitors can only read published catalogue rows and submit contact requests.
 grant usage on schema public to anon, authenticated;
 grant select on public.artists, public.releases to anon, authenticated;
 grant insert, update, delete on public.artists, public.releases to authenticated;
 grant insert on public.contact_messages to anon, authenticated;
 grant select on public.contact_messages, public.user_roles to authenticated;
+
+-- New tables created by the postgres migration owner must not inherit broad API grants.
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on sequences from anon, authenticated;
