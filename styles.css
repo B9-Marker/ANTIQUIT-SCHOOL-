@@ -10,3 +10,9 @@
 .artist-art img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.artist-art span{position:relative;z-index:1}
 
 .artist-art img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.artist-art span,.cover b{position:relative;z-index:1}.artist-info a+a{margin-left:14px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.text-button{display:inline-block;margin-top:14px;padding:8px 0;border:0;background:transparent;color:var(--gold);font:11px "DM Sans";text-decoration:underline;cursor:pointer}.admin-status{min-height:1.5em}.contact form .fine{max-width:460px}
+
+.bloodce-pillars{margin-top:42px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.about-method{margin-top:58px;padding-top:30px;border-top:1px solid rgba(215,173,98,.2)}
+.about-method .about-pillars{margin-top:24px}
+@media(max-width:800px){.bloodce-pillars,.about-method .about-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.bloodce-pillars,.about-method .about-pillars{grid-template-columns:1fr}}
