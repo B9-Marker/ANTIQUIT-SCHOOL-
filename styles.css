@@ -35,3 +35,9 @@
 @media(max-width:1000px){.artist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.founder-profile{grid-template-columns:90px 1fr}.founder-profile>img{width:90px;height:112px}}
 @media(max-width:480px){.artist-grid{grid-template-columns:1fr}.founder-profile{grid-template-columns:1fr}.founder-profile>img{width:118px;height:140px}}
+
+
+/* Galerie vidéo — intégrations YouTube responsives */
+.video-section{overflow:hidden}.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:34px}.video-card{min-width:0}.video-frame{position:relative;aspect-ratio:16/9;background:#151815;border:1px solid rgba(255,255,255,.13);overflow:hidden}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.video-card h3{font-family:'Playfair Display',serif;font-size:1.25rem;margin:16px 0 5px}.video-card p{font-size:.85rem;color:#aaa;margin:0}.video-section .fine{margin-top:24px;max-width:850px}
+@media(max-width:900px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
+@media(max-width:560px){.video-grid{grid-template-columns:1fr;gap:26px}.video-card h3{font-size:1.15rem}}
