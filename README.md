@@ -39,7 +39,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Avec Supabase actif, les messages sont enregistrés dans `contact_messages`. Sinon, le formulaire ouvre un brouillon e-mail que le visiteur doit envoyer lui-même.
 
 ## Contenus et médias
-- Les fiches artistes et sorties sont vides tant que le label n'a pas ajouté ses contenus officiels.
+- Les tables Supabase `artists` et `releases` sont actuellement sans entrée ; les quelques profils et la fiche Bad Girl visibles sur la page d’accueil sont des contenus éditoriaux de référence issus de l’ancien site.
 - Les visuels de démonstration sont signalés comme concepts et ne constituent pas des sorties commerciales.
 - Les images ajoutées depuis l'administration doivent utiliser des URL HTTPS publiques. Aucun stockage de fichiers Supabase n'est configuré.
 - Vérifier les droits d'utilisation de chaque photo, pochette, logo et extrait audio avant publication.
@@ -51,7 +51,6 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
 - Le formulaire public ne dispose pas encore d’un mécanisme anti-spam ou de limitation de débit côté serveur ; prévoir une protection avant une campagne à fort trafic.
 - Supabase signale toujours la protection contre les mots de passe compromis comme désactivée ; cette option doit être réévaluée selon le plan disponible.
-- Le planning local de sorties utilise le stockage du navigateur et n'est pas partagé avec l'équipe.
 
 ## Présentation et conformité
 - Le site présente les activités du label sans prétendre que des services non contractualisés sont déjà opérationnels.
