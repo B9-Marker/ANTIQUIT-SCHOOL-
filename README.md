@@ -4,7 +4,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 
 ## État du projet
 - Site vitrine bilingue : accueil, présentation institutionnelle, artistes, catalogue, clips, journal, activités et contact.
-- Pages dédiées : présentation du label, version anglaise et notice de confidentialité à valider.
+- Pages dédiées : présentation du label, espace presse bilingue (FR/EN), version anglaise et notice de confidentialité à valider.
 - Espace privé : authentification Supabase et gestion des artistes, sorties et messages.
 - Base Supabase du projet `usyifuctjhcgicjdynon` : tables `user_roles`, `artists`, `releases` et `contact_messages` documentées dans `supabase/schema.sql`.
 - Configuration navigateur : URL et clé publishable uniquement ; aucune clé service-role ne doit être publiée.
@@ -17,7 +17,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 4. Définir le répertoire de publication à la racine : `.`.
 5. Déployer puis tester les pages `/`, `/about.html` et `/admin.html` sur l'URL Netlify attribuée.
 
-## Administration
+## Espace presse\n- Page française : `/press.html` ; page anglaise : `/en/press.html`.\n- Présentation institutionnelle, fiche d’identité et visuels SVG disponibles dans le dépôt.\n- Les ressources ne remplacent pas un kit haute définition ; confirmer les droits et crédits avant toute republication.\n\n## Administration
 - Ouvrir `/admin.html`.
 - Se connecter avec un utilisateur Supabase Authentication auquel le rôle `admin` a été attribué dans `public.user_roles`.
 - Les inscriptions publiques ne sont pas proposées.
