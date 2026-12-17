@@ -3,11 +3,12 @@
 Site web responsive du label indépendant **Antiquité School**, fondé par **Malounga Sedrique Djoni**, situé au **80, rue Abolo, arrondissement de Ouenzé, Brazzaville, République du Congo**.
 
 ## État du projet
-- Site vitrine : accueil, présentation institutionnelle, artistes, catalogue, services et contact.
+- Site vitrine bilingue : accueil, présentation institutionnelle, artistes, catalogue, clips, journal, activités et contact.
+- Pages dédiées : présentation du label, version anglaise et notice de confidentialité à valider.
 - Espace privé : authentification Supabase et gestion des artistes, sorties et messages.
-- Base Supabase du projet `usyifuctjhcgicjdynon` : tables `user_roles`, `artists`, `releases` et `contact_messages` créées.
-- Configuration navigateur présente dans `supabase-config.js` avec URL et clé publishable uniquement.
-- Déploiement Netlify : à effectuer et à vérifier après publication.
+- Base Supabase du projet `usyifuctjhcgicjdynon` : tables `user_roles`, `artists`, `releases` et `contact_messages` documentées dans `supabase/schema.sql`.
+- Configuration navigateur : URL et clé publishable uniquement ; aucune clé service-role ne doit être publiée.
+- Déploiement Netlify : vérifier l’URL de production, les formulaires, les pages FR/EN et l’espace administrateur avant annonce officielle.
 
 ## Publication Netlify
 1. Dans Netlify, choisir **Add new site → Import an existing project**.
@@ -28,13 +29,19 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Les visuels de démonstration sont signalés comme concepts et ne constituent pas des sorties commerciales.
 - Les images ajoutées depuis l'administration doivent utiliser des URL HTTPS publiques. Aucun stockage de fichiers Supabase n'est configuré.
 - Vérifier les droits d'utilisation de chaque photo, pochette, logo et extrait audio avant publication.
-- L'adresse `contact@antiquiteschool.com` affichée sur le site reste à confirmer et doit être remplacée si elle n'est pas active.
+- L’adresse de contact affichée est `luqmanafrika@gmail.com`. Confirmer que cette boîte est surveillée et adaptée aux demandes professionnelles.
 
 ## Sécurité
 - Ne jamais publier de mot de passe, clé `service_role`, jeton privé ou secret serveur dans GitHub.
 - La clé publishable du navigateur n'est pas un secret ; la protection des données dépend des politiques RLS Supabase.
 - Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
 - Le planning local de sorties utilise le stockage du navigateur et n'est pas partagé avec l'équipe.
+
+## Présentation et conformité
+- Le site présente les activités du label sans prétendre que des services non contractualisés sont déjà opérationnels.
+- Les artistes issus de l’ancien site Bloodce 96 sont signalés comme profils hérités tant que leur statut actuel au sein du roster n’est pas confirmé.
+- La notice `privacy.html` est une base de travail : faire valider les informations juridiques, la conservation des données et les prestataires avant publication.
+- Les photos, pochettes, logos, extraits audio et vidéos doivent être utilisés avec les autorisations nécessaires.
 
 ## Limites connues
 - Le site ne distribue pas automatiquement la musique vers Spotify, Apple Music ou d'autres plateformes.
