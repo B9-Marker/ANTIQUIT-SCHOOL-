@@ -90,13 +90,8 @@ drop policy if exists "Admins can read own role" on public.user_roles;
 drop policy if exists "Users read own role" on public.user_roles;
 create policy "Users read own role" on public.user_roles for select to authenticated using (user_id=(select auth.uid()));
 
-drop policy if exists "Visitors can send contact messages" on public.contact_messages;
-create policy "Visitors can send contact messages" on public.contact_messages
-for insert to anon, authenticated with check (
- length(trim(name)) between 2 and 120
- and length(trim(email)) between 5 and 254
- and length(trim(message)) between 5 and 5000
-);
+-- Public contact submissions are accepted only by the submit-contact Edge Function.
+-- It verifies Cloudflare Turnstile server-side and inserts with the service role.
 drop policy if exists "Admins read contact messages" on public.contact_messages;
 create policy "Admins read contact messages" on public.contact_messages for select to authenticated using (
  exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role='admin')
@@ -109,11 +104,11 @@ drop function if exists public.is_label_admin();
 revoke all privileges on table public.artists, public.releases, public.contact_messages, public.user_roles
   from anon, authenticated;
 
--- Public visitors can only read published catalogue rows and submit contact requests.
+-- Public visitors can only read published catalogue rows. Contact submissions go through the verified Edge Function.
 grant usage on schema public to anon, authenticated;
 grant select on public.artists, public.releases to anon, authenticated;
 grant insert, update, delete on public.artists, public.releases to authenticated;
-grant insert on public.contact_messages to anon, authenticated;
+revoke insert on public.contact_messages from anon, authenticated;
 grant select on public.contact_messages, public.user_roles to authenticated;
 
 -- New tables created by the postgres migration owner must not inherit broad API grants.
