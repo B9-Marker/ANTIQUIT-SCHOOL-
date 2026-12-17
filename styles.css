@@ -121,3 +121,20 @@ img{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Navigation mobile des pages institutionnelles et de confidentialité */
+@media(max-width:800px){
+ .about-page .topbar{padding-left:4vw;padding-right:4vw}
+ .about-page .brand{gap:8px;font-size:11px;letter-spacing:.08em}
+ .about-page .brand small{font-size:7px}
+ .about-nav{gap:9px;font-size:9px}
+ .about-nav a:nth-child(3),.about-nav a:nth-child(4),.about-nav a:nth-child(5),.about-nav a:nth-child(6){display:none}
+ .topbar .privacy-nav{position:static;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;width:auto;padding:0;background:transparent;overflow:visible}
+ .topbar .privacy-nav a{width:auto;padding:8px 0;white-space:nowrap}
+}
+@media(max-width:420px){
+ .about-page .brand small{letter-spacing:.12em}
+ .about-nav{gap:7px;font-size:8px}
+ .topbar .privacy-nav{gap:9px;font-size:10px}
+}
