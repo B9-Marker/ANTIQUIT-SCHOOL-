@@ -129,7 +129,7 @@ img{max-width:100%}
  .about-page .brand{gap:8px;font-size:11px;letter-spacing:.08em}
  .about-page .brand small{font-size:7px}
  .about-nav{gap:9px;font-size:9px}
- .about-nav a:nth-child(3),.about-nav a:nth-child(4),.about-nav a:nth-child(5),.about-nav a:nth-child(6){display:none}
+ .about-nav a:nth-child(3),.about-nav a:nth-child(4),.about-nav a:nth-child(5):not(.nav-cta),.about-nav a:nth-child(6){display:none}
  .topbar .privacy-nav{position:static;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;width:auto;padding:0;background:transparent;overflow:visible}
  .topbar .privacy-nav a{width:auto;padding:8px 0;white-space:nowrap}
 }
