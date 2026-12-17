@@ -36,7 +36,26 @@
   filter?.addEventListener('change', filterReleases);
 
   const config = window.ANTIQUITE_SUPABASE_CONFIG || {};
-  if (!config.url || !config.anonKey || !window.supabase) return;
+  const form = document.querySelector('#contact-form');
+
+  // Keep a working email fallback if the hosted database or SDK is not configured.
+  if (!config.url || !config.anonKey || !window.supabase) {
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      const values = new FormData(form);
+      const subject = encodeURIComponent('Contact — Antiquité School / ' + values.get('type'));
+      const body = encodeURIComponent(
+        'Nom : ' + values.get('name') + '\\nE-mail : ' + values.get('email') +
+        '\\nType : ' + values.get('type') + '\\n\\nMessage :\\n' + values.get('message')
+      );
+      const note = document.querySelector('#form-note');
+      if (note) note.textContent = isEnglish
+        ? 'Your email application will open with the message pre-filled.'
+        : 'Votre application e-mail va s’ouvrir avec le message prérempli.';
+      window.location.href = 'mailto:luqmanafrika@gmail.com?subject=' + subject + '&body=' + body;
+    });
+    return;
+  }
 
   const db = window.supabase.createClient(config.url, config.anonKey);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -51,7 +70,6 @@
     }
   };
 
-  const form = document.querySelector('#contact-form');
   if (form) {
     form.addEventListener('submit', async event => {
       event.preventDefault();
