@@ -16,3 +16,22 @@
 .about-method .about-pillars{margin-top:24px}
 @media(max-width:800px){.bloodce-pillars,.about-method .about-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.bloodce-pillars,.about-method .about-pillars{grid-template-columns:1fr}}
+
+/* Médias authentiques récupérés de l'ancien site Bloodce 96 */
+.mark{overflow:hidden;padding:3px;background:#0d120e}
+.mark img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.founder-profile{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:center;margin-top:30px}
+.founder-profile>img{width:112px;height:132px;object-fit:cover;object-position:center 20%;border:1px solid #8e7448}
+.founder-profile .founder-note{margin:0}
+.artist-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.artist-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.artist-info .under-link{margin-right:12px}
+.release-cover{padding:0;min-height:290px}
+.release-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.release-cover:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 58%);z-index:1}
+.cover-label{position:absolute;z-index:2;left:18px;bottom:16px;font-size:9px;letter-spacing:.16em;color:#fff}
+.release-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.release-links a{font-size:10px;color:var(--gold);border-bottom:1px solid #806b46;padding-bottom:4px}
+@media(max-width:1000px){.artist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.founder-profile{grid-template-columns:90px 1fr}.founder-profile>img{width:90px;height:112px}}
+@media(max-width:480px){.artist-grid{grid-template-columns:1fr}.founder-profile{grid-template-columns:1fr}.founder-profile>img{width:118px;height:140px}}
