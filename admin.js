@@ -27,6 +27,13 @@
     document.querySelector('#releases-list').innerHTML=releases.data.map(x=>'<article class="admin-record"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist_name)+' · '+esc(x.format)+' · '+esc(x.status)+'</small></div><button data-delete-release="'+x.id+'" class="clear-button">Supprimer</button></article>').join('')||'<p class="fine">Aucune sortie enregistrée.</p>';
     document.querySelector('#messages-list').innerHTML=messages.data.map(x=>'<article class="admin-message"><strong>'+esc(x.name)+'</strong> · <a href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a><small>'+esc(x.request_type)+' · '+new Date(x.created_at).toLocaleString('fr-FR')+'</small><p>'+esc(x.message)+'</p></article>').join('')||'<p class="fine">Aucun message reçu.</p>';
   }
+  document.querySelector('#reset-password')?.addEventListener('click',async()=>{
+    const email=String(document.querySelector('#login-form [name="email"]').value||'').trim();
+    if(!email){status('login-status','Saisissez votre adresse e-mail avant de demander un lien.');return;}
+    status('login-status','Demande de réinitialisation...');
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/admin.html'});
+    status('login-status',error?'Impossible d’envoyer le lien : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation va être envoyé.');
+  });
   document.querySelector('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=formObject(e.currentTarget);status('login-status','Connexion...');const {error}=await client.auth.signInWithPassword({email:d.email,password:d.password});if(error){status('login-status','Connexion impossible : '+error.message);return;}await showSession();});
   document.querySelector('#logout-button').addEventListener('click',async()=>{await client.auth.signOut();await showSession();});
   document.querySelector('#artist-form').addEventListener('submit',async e=>{e.preventDefault();const d=formObject(e.currentTarget);['genre','bio','image_url','instagram_url','spotify_url'].forEach(k=>{if(!d[k])d[k]=null;});const {error}=await client.from('artists').insert(d);if(error){status('dashboard-status','Erreur artiste : '+error.message);return;}e.currentTarget.reset();status('dashboard-status','Artiste enregistré.');await refresh();});
