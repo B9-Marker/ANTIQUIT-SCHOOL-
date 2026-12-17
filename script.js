@@ -9,11 +9,23 @@
     toggle.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? (isEnglish ? 'Close menu' : 'Fermer le menu') : (isEnglish ? 'Open menu' : 'Ouvrir le menu'));
       toggle.textContent = open ? '×' : '☰';
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
+        toggle.textContent = '☰';
+        toggle.focus();
+      }
     });
     nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
       nav.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
+      toggle.setAttribute('aria-label', isEnglish ? 'Open menu' : 'Ouvrir le menu');
       toggle.textContent = '☰';
     }));
   }
@@ -45,8 +57,8 @@
       const values = new FormData(form);
       const subject = encodeURIComponent('Contact — Antiquité School / ' + values.get('type'));
       const body = encodeURIComponent(
-        'Nom : ' + values.get('name') + '\\nE-mail : ' + values.get('email') +
-        '\\nType : ' + values.get('type') + '\\n\\nMessage :\\n' + values.get('message')
+        'Nom : ' + values.get('name') + '\nE-mail : ' + values.get('email') +
+        '\nType : ' + values.get('type') + '\n\nMessage :\n' + values.get('message')
       );
       const note = document.querySelector('#form-note');
       if (note) note.textContent = isEnglish
