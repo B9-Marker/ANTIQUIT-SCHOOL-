@@ -15,7 +15,7 @@ async function walk(dir) {
 }
 
 function attr(tag, name) {
-  for (const match of tag.matchAll(/([^\\s=]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g)) {
+  for (const match of tag.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
     if (match[1].toLowerCase() === name) return match[2] ?? match[3] ?? '';
   }
   return null;
@@ -27,7 +27,7 @@ if (htmlFiles.length === 0) errors.push('No HTML pages were found.');
 for (const file of htmlFiles) {
   const html = await readFile(path.join(root, file), 'utf8');
   const ids = new Set();
-  for (const match of html.matchAll(/\\bid=["']([^"']+)["']/gi)) {
+  for (const match of html.matchAll(/\bid=["']([^"']+)["']/gi)) {
     if (ids.has(match[1])) errors.push(file + ': duplicate id "' + match[1] + '"');
     ids.add(match[1]);
   }
@@ -37,7 +37,7 @@ for (const file of htmlFiles) {
     const href = attr(tag, 'href');
     const src = attr(tag, 'src');
     const target = attr(tag, 'target');
-    const rel = (attr(tag, 'rel') || '').toLowerCase().split(/\\s+/);
+    const rel = (attr(tag, 'rel') || '').toLowerCase().split(/\s+/);
     if (target === '_blank' && (!rel.includes('noopener') || !rel.includes('noreferrer'))) {
       errors.push(file + ': target="_blank" must include rel="noopener noreferrer"');
     }
