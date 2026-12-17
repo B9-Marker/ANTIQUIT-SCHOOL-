@@ -34,7 +34,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 ## Sécurité Supabase
 - RLS est activé sur les quatre tables exposées : `artists`, `releases`, `contact_messages` et `user_roles`.
 - Les visiteurs anonymes peuvent uniquement lire les fiches et sorties publiées. Les demandes de contact passent par l’Edge Function `submit-contact`, qui vérifie Turnstile avant insertion ; aucune insertion directe n’est accordée aux rôles `anon` ou `authenticated`.
-- Les visiteurs ne peuvent pas modifier le catalogue, lire les messages reçus ou consulter les rôles administrateur.
+- Les visiteurs ne peuvent pas modifier le catalogue, envoyer directement des lignes dans `contact_messages`, lire les messages reçus ou consulter les rôles administrateur.
 - Les opérations de gestion du catalogue et la lecture des messages sont réservées au rôle administrateur, contrôlé côté base.
 - Les privilèges par défaut du rôle de migration `postgres` sont restreints pour les futures tables, séquences et fonctions du schéma public.
 - Le contrôle Supabase confirme que la protection contre les mots de passe compromis est désactivée. Aucun réglage d’authentification modifiable n’est exposé par la connexion disponible ; activer cette protection dans le tableau de bord Supabase si l’option est disponible.
@@ -47,7 +47,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Avec Supabase actif, les messages sont enregistrés dans `contact_messages`. Sinon, le formulaire ouvre un brouillon e-mail que le visiteur doit envoyer lui-même.
 
 ## Contenus et médias
-- Les tables Supabase `artists` et `releases` sont actuellement sans entrée ; les quelques profils et la fiche Bad Girl visibles sur la page d’accueil sont des contenus éditoriaux de référence issus de l’ancien site.
+- Les tables Supabase `artists` et `releases` sont actuellement sans entrée (état relevé lors du dernier contrôle) ; les quelques profils et la fiche Bad Girl visibles sur la page d’accueil sont des contenus éditoriaux de référence issus de l’ancien site.
 - Les visuels de démonstration sont signalés comme concepts et ne constituent pas des sorties commerciales.
 - Les images ajoutées depuis l'administration doivent utiliser des URL HTTPS publiques. Aucun stockage de fichiers Supabase n'est configuré.
 - Vérifier les droits d'utilisation de chaque photo, pochette, logo et extrait audio avant publication.
