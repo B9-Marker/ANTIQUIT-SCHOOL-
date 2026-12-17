@@ -36,7 +36,7 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Se connecter avec un utilisateur Supabase Authentication auquel le rôle `admin` a été attribué dans `public.user_roles`.
 - Les inscriptions publiques ne sont pas proposées.
 - Les artistes et sorties sont enregistrés en brouillon par défaut ; publier uniquement les informations vérifiées.
-- Avec Supabase actif, les messages sont enregistrés dans `contact_messages`. Sinon, le formulaire ouvre un brouillon e-mail que le visiteur doit envoyer lui-même.
+- Lorsque Supabase, Turnstile et le jeton de vérification sont disponibles, les messages sont enregistrés dans `contact_messages`. Si le service sécurisé n'est pas configuré ou si le jeton n'est pas disponible, le site prépare un e-mail que le visiteur doit envoyer lui-même.
 
 ## Contenus et médias
 - Les tables Supabase `artists` et `releases` sont actuellement sans entrée (état relevé lors du dernier contrôle) ; les quelques profils et la fiche Bad Girl visibles sur la page d’accueil sont des contenus éditoriaux de référence issus de l’ancien site.
@@ -91,7 +91,7 @@ Sans secret serveur, la fonction répond volontairement `503 contact_service_not
 
 ## Propriété intellectuelle et crédits
 
-Le site affiche la mention : « © 2026 Antiquité School — Tous droits réservés au label. » Toute utilisation des œuvres, productions, visuels et contenus appartenant au label requiert son autorisation préalable. Cette mention reste soumise aux droits des artistes, auteurs, producteurs, photographes, contributeurs et tiers, ainsi qu’aux crédits et accords contractuels applicables. Ne pas présenter comme propriété du label un élément dont les droits n’ont pas été confirmés.
+Le site affiche une mention de droits réservés aux contenus appartenant au label, sous réserve des droits des artistes, auteurs, producteurs, photographes, contributeurs et tiers. Toute utilisation des éléments détenus par le label requiert son autorisation préalable ; les contenus appartenant à d'autres titulaires restent soumis à leurs droits et aux accords applicables. Ne pas présenter comme propriété du label un élément dont les droits n’ont pas été confirmés.
 
 
 ## Dernier contrôle de sécurité — 17 décembre 2026
