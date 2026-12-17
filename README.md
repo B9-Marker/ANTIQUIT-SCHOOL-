@@ -69,18 +69,19 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Il ne gère pas les contrats, les paiements, la comptabilité, les droits d'auteur ou la collecte de redevances.
 - Tester navigation, formulaires et espace administrateur sur le site déployé avant l'annonce officielle.
 
-## Activation anti-spam (à terminer avant publication)
-- Le formulaire FR/EN charge le widget Cloudflare Turnstile.
-- L'Edge Function `submit-contact` vérifie le jeton côté serveur, contrôle les champs et n'insère le message qu'après validation.
-- La clé secrète n'est jamais stockée dans GitHub ni dans le navigateur.
-- Tant que les clés ne sont pas configurées, le formulaire utilise le secours e-mail et ne transmet pas directement les demandes à la base.
+## Activation anti-spam (configuration partielle — validation finale requise)
+- Le formulaire FR/EN charge le widget Cloudflare Turnstile avec la Site Key publique configurée dans `supabase-config.js`.
+- L'Edge Function `submit-contact` est déployée et vérifie le jeton côté serveur avant l'insertion dans `contact_messages`.
+- La clé secrète doit rester dans Supabase Edge Function Secrets sous `TURNSTILE_SECRET_KEY` ; elle ne doit jamais être stockée dans GitHub ni dans le navigateur.
+- L'enregistrement du secret a été confirmé par l'administrateur du projet, mais sa valeur ne peut pas être lue depuis le dépôt. Un test réel du formulaire reste à effectuer.
+- Le nom d'hôte autorisé dans le widget doit inclure le domaine final du site avant les tests en ligne. Le nom d'hôte définitif n'est pas encore choisi ; ne pas considérer `localhost` comme le domaine de production.
+- `TURNSTILE_EXPECTED_HOSTNAME` peut être ajouté dans les secrets Supabase après choix du domaine, avec le nom d'hôte exact (sans protocole ni chemin).
 
-Configuration indispensable :
-1. Créer un widget Turnstile dans Cloudflare et autoriser les domaines définitifs du site.
-2. Copier sa **Site Key** dans `turnstileSiteKey` de `supabase-config.js`.
-3. Dans Supabase → Edge Functions → Secrets, ajouter `TURNSTILE_SECRET_KEY` avec la **Secret Key** privée.
-4. Ajouter `TURNSTILE_EXPECTED_HOSTNAME` avec le nom d'hôte exact du site (sans protocole ni chemin).
-5. Déployer la fonction `submit-contact` depuis `supabase/functions/submit-contact/index.ts`.
-6. Tester un envoi valide, un jeton invalide, un champ trop long et un nom d'hôte incorrect.
+Configuration finale avant publication :
+1. Ajouter le domaine final dans la liste des noms d'hôte du widget Cloudflare.
+2. Vérifier que `TURNSTILE_SECRET_KEY` contient la clé secrète renouvelée.
+3. Ajouter `TURNSTILE_EXPECTED_HOSTNAME` dans Supabase avec le domaine exact.
+4. Effectuer un envoi réel valide et vérifier l'apparition du message dans l'espace administrateur.
+5. Vérifier les refus pour jeton invalide, champs trop longs et mauvais nom d'hôte.
 
 Sans secret serveur, la fonction répond volontairement `503 contact_service_not_configured` : elle échoue de manière fermée.
