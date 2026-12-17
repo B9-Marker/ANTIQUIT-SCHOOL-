@@ -97,7 +97,7 @@ create policy "Admins read contact messages" on public.contact_messages for sele
  exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role='admin')
 );
 
-revoke all on function public.is_label_admin() from public, anon, authenticated;
+-- Legacy SECURITY DEFINER helper is no longer used by the policies.
 drop function if exists public.is_label_admin();
 
 grant usage on schema public to anon, authenticated;
