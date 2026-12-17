@@ -95,3 +95,14 @@ Configuration finale avant publication :
 
 Sans secret serveur, la fonction répond volontairement `503 contact_service_not_configured` : elle échoue de manière fermée.
 \n\n## Propriété intellectuelle et crédits\n\nLe site affiche la mention : « © 2026 Antiquité School — Tous droits réservés au label. » Toute utilisation des œuvres, productions, visuels et contenus appartenant au label requiert son autorisation préalable. Cette mention reste soumise aux droits des artistes, auteurs, producteurs, photographes, contributeurs et tiers, ainsi qu’aux crédits et accords contractuels applicables. Ne pas présenter comme propriété du label un élément dont les droits n’ont pas été confirmés.\n
+
+## Dernier contrôle de sécurité — 17 décembre 2026
+
+- Le projet Supabase est actif et les quatre tables publiques (user_roles, artists, releases, contact_messages) ont la sécurité RLS activée.
+- Les visiteurs anonymes disposent uniquement de la lecture du catalogue publié. Ils ne peuvent ni créer, ni modifier, ni supprimer des artistes ou des sorties.
+- Les visiteurs anonymes ne disposent d'aucun accès à contact_messages. Les demandes doivent passer par l'Edge Function submit-contact, qui vérifie Turnstile côté serveur.
+- Les comptes authentifiés ne peuvent gérer le catalogue que si leur identifiant possède le rôle admin. La lecture des messages est également réservée aux administrateurs.
+- Les droits SQL et les politiques RLS ont été relus directement dans la base et concordent avec ces règles.
+- Avertissement Supabase restant : la protection contre les mots de passe compromis est désactivée. La documentation Supabase indique que cette option est réservée aux offres Pro et supérieures ; elle n'est donc pas activable dans le cadre actuel sans changement d'offre. Aucun changement payant n'a été effectué.
+- Les trois index signalés comme inutilisés sont conservés : les tables sont encore vides et ces index correspondent aux tris/filtres prévus du catalogue et de la boîte de réception. Réévaluer après mise en service et données réelles.
+- Les tests de navigateur, connexion réelle à l'administration, réinitialisation par e-mail et soumission réelle du formulaire restent à effectuer avant publication. Le domaine final n'étant pas choisi, la configuration de domaine Turnstile et les URL de redirection Auth restent également à finaliser.
