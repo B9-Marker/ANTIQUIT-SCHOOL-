@@ -49,6 +49,8 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Ne jamais publier de mot de passe, clé `service_role`, jeton privé ou secret serveur dans GitHub.
 - La clé publishable du navigateur n'est pas un secret ; la protection des données dépend des politiques RLS Supabase.
 - Vérifier les politiques RLS avant le lancement public et limiter le rôle administrateur aux comptes autorisés.
+- Le formulaire public ne dispose pas encore d’un mécanisme anti-spam ou de limitation de débit côté serveur ; prévoir une protection avant une campagne à fort trafic.
+- Supabase signale toujours la protection contre les mots de passe compromis comme désactivée ; cette option doit être réévaluée selon le plan disponible.
 - Le planning local de sorties utilise le stockage du navigateur et n'est pas partagé avec l'équipe.
 
 ## Présentation et conformité
