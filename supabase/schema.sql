@@ -122,4 +122,4 @@ alter default privileges for role postgres in schema public
 alter default privileges for role postgres in schema public
   revoke all on sequences from anon, authenticated;
 alter default privileges for role postgres in schema public
-  revoke execute on functions from anon, authenticated;
+  revoke execute on functions from public, anon, authenticated;
