@@ -5,5 +5,5 @@ window.ANTIQUITE_SUPABASE_CONFIG = {
   url: "https://usyifuctjhcgicjdynon.supabase.co",
   anonKey: "sb_publishable_CAHlliNctbQ4qh3lLrCfBQ_2kb4EybW",
   // Site Key publique Cloudflare Turnstile ; ne jamais placer la clé secrète ici.
-  turnstileSiteKey: ""
+  turnstileSiteKey: "0x4AAAAAAG0N7TqzhcsXHQNx"
 };
