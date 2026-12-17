@@ -11,12 +11,20 @@ Site web responsive du label indépendant **Antiquité School**, fondé par **Ma
 - Configuration Netlify préparée avec en-têtes de sécurité et politique CSP ; aucun déploiement n’a été effectué.
 - Les tests dans un vrai navigateur restent obligatoires avant publication.
 
-## Publication Netlify
+## Hébergement sans dépense
+- Objectif : utiliser uniquement une offre gratuite, sans acheter de domaine, sans abonnement payant et sans activer d’option facturée.
+- Nom de marque : **Antiquité School**. Le domaine personnalisé `antiquiteschool.com` n’est pas acheté et ne doit pas être présenté comme acquis.
+- Adresse publique prévue : un sous-domaine gratuit Netlify de la forme `antiquiteschool.netlify.app`, sous réserve de sa disponibilité au moment de la création du site Netlify.
+- Le nom du sous-domaine ne peut être réservé qu’au moment de créer le site dans Netlify. Aucun déploiement ni création de site n’a été effectué à ce stade.
+- Avant toute mise en ligne, vérifier que l’offre sélectionnée affiche bien un coût de 0 ; ne pas ajouter de domaine personnalisé, module ou service payant.
+
+## Publication Netlify (à effectuer uniquement après validation)
 1. Dans Netlify, choisir **Add new site → Import an existing project**.
 2. Connecter GitHub et sélectionner `B9-Marker/ANTIQUIT-SCHOOL-`.
 3. Laisser la commande de build vide.
 4. Définir le répertoire de publication à la racine : `.`.
-5. Déployer puis tester les pages `/`, `/about.html` et `/admin.html` sur l'URL Netlify attribuée.
+5. Choisir un sous-domaine Netlify gratuit disponible, idéalement `antiquiteschool.netlify.app`.
+6. Vérifier le coût affiché (0), puis seulement après accord explicite, déployer et tester `/`, `/about.html` et `/admin.html`.
 
 ## Espace presse
 - Page française : `/press.html` ; page anglaise : `/en/press.html`.
