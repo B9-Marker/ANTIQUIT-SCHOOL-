@@ -15,8 +15,10 @@ async function walk(dir) {
 }
 
 function attr(tag, name) {
-  const match = tag.match(new RegExp('\\\\b' + name + '\\\\s*=\\\\s*["\\\\']([^"\\\\']*)["\\\\']', 'i'));
-  return match?.[1] ?? null;
+  for (const match of tag.matchAll(/([^\\s=]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    if (match[1].toLowerCase() === name) return match[2] ?? match[3] ?? '';
+  }
+  return null;
 }
 
 await walk(root);
