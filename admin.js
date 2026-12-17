@@ -11,9 +11,9 @@ function busy(f,on,label){const b=f.querySelector('[type=submit]');if(!b)return;
 let editingArtistId=null,editingReleaseId=null;
 function setEditing(kind,id,row){
  const artist=kind==='artist',form=$(artist?'#artist-form':'#release-form-admin');
- const other=artist?'#release-form-admin':'#artist-form';
- if(artist){editingArtistId=id;editingReleaseId=null;$('#release-form-admin').reset();}
- else{editingReleaseId=id;editingArtistId=null;$('#artist-form').reset();}
+ // Clear the other editor completely, including its cancel control and submit label.
+ clearEditing(artist?'release':'artist');
+ if(artist)editingArtistId=id;else editingReleaseId=id;
  form.querySelectorAll('[name]').forEach(input=>{if(row[input.name]!==undefined&&row[input.name]!==null)input.value=String(row[input.name]);});
  form.querySelector('[type=submit]').textContent=artist?'Mettre à jour l’artiste':'Mettre à jour la sortie';
  let cancel=form.querySelector('[data-cancel-edit]');
