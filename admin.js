@@ -27,6 +27,9 @@
     document.querySelector('#releases-list').innerHTML=releases.data.map(x=>'<article class="admin-record"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist_name)+' · '+esc(x.format)+' · '+esc(x.status)+'</small></div><button data-delete-release="'+x.id+'" class="clear-button">Supprimer</button></article>').join('')||'<p class="fine">Aucune sortie enregistrée.</p>';
     document.querySelector('#messages-list').innerHTML=messages.data.map(x=>'<article class="admin-message"><strong>'+esc(x.name)+'</strong> · <a href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a><small>'+esc(x.request_type)+' · '+new Date(x.created_at).toLocaleString('fr-FR')+'</small><p>'+esc(x.message)+'</p></article>').join('')||'<p class="fine">Aucun message reçu.</p>';
   }
+  const resetForm=document.querySelector('#password-reset-form');
+  client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){login.hidden=false;resetForm.hidden=false;dashboard.hidden=true;status('login-status','Choisissez un nouveau mot de passe.');}});
+  resetForm?.addEventListener('submit',async e=>{e.preventDefault();const password=new FormData(resetForm).get('password');status('login-status','Mise à jour du mot de passe...');const {error}=await client.auth.updateUser({password});if(error){status('login-status','Mise à jour impossible : '+error.message);return;}resetForm.reset();resetForm.hidden=true;status('login-status','Mot de passe modifié. Vous pouvez vous connecter.');await client.auth.signOut();});
   document.querySelector('#reset-password')?.addEventListener('click',async()=>{
     const email=String(document.querySelector('#login-form [name="email"]').value||'').trim();
     if(!email){status('login-status','Saisissez votre adresse e-mail avant de demander un lien.');return;}
